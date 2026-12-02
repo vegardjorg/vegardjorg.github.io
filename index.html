@@ -442,7 +442,8 @@
           <div class="project-body">
             <p>Slik jeg har erfart det, har KI-agenter som koder i dag klare svakheter: åpenbare sikkerhetshull, instruksjoner som glemmes og viktig kontekst som forsvinner ved kompaksjon. Ravenseat er mitt dypdykk i hvordan noen av dem kan begrenses.</p>
             <p>Det er et koordineringslag rundt Claude Code som kjører et helt prosjekt fra én samtale. Kø, planer og beslutninger ligger i filer, ikke i konteksten, så arbeidet overlever kompaksjon, krasj og omstart. Agentene jobber parallelt i hver sin worktree; ingenting merges før prosjektets egne kontroller er grønne på akkurat den commiten.</p>
-            <p>Med Ravenseat sikter jeg på å omsette det jeg lærer på skolen i praksis: programvarearkitektur, arbeidsprosesser i utvikling og sikkerhet.</p>
+            <p>Ravenseat er ikke en sikkerhetssandkasse. Agentene kjører som min egen bruker, og hooks ser på kommandoene, ikke på alt de gjør. Grønne kontroller beviser heller ikke at programvaren er riktig. Derfor ligger kontrollene utenfor agenten, og review gjøres av andre agenter enn den som leverte.</p>
+            <p>Valg som krever skjønn, som arkitektur, datamodell og sikkerhetsavveininger, går tilbake til eieren med en anbefaling. Resten av køen fortsetter. Med Ravenseat sikter jeg på å omsette det jeg lærer på skolen i praksis: programvarearkitektur, arbeidsprosesser i utvikling og sikkerhet.</p>
             <span class="built">Built with Claude</span>
 
             <div class="strip" id="strip">
@@ -470,7 +471,7 @@
                 </ul>
               </li>
               <li>
-                <h4>Fail-closed vakter</h4>
+                <h4>Vakter rundt agentene</h4>
                 <ul>
                   <li>Hooks blokkerer push og skriving til kontrollfiler; går vakta tom for tid, blokkerer den</li>
                   <li>Ny <code>.only</code> stopper merge; slettede tester og tømte asserts flagges</li>
@@ -479,7 +480,7 @@
                 </ul>
               </li>
               <li>
-                <h4>Bevis, ikke tillit</h4>
+                <h4>Uavhengig verifisering</h4>
                 <ul>
                   <li>Kontrollresultatet bindes til commit-SHA, og merge leser bare den posten</li>
                   <li>Agenten godkjenner aldri eget arbeid: egne review-agenter etter risikoklasse, også én som prøver å motbevise leveransen</li>
@@ -490,7 +491,7 @@
               <li>
                 <h4>Kostnad under oppsyn</h4>
                 <ul>
-                  <li>Kompaksjon ved 300k i stedet for nær 1M</li>
+                  <li>Kompaksjon ved 300k: i én måling sank median kontekst per tur fra 464k til 183k</li>
                   <li><code>ravenseat cost</code> per oppgave: flagger uvanlig tokenbruk og unødvendige fillesinger</li>
                   <li>Valgfritt dagsbudsjett stopper nye starter</li>
                   <li>Når ingenting kan kjøre, venter køen uten å bruke tokens</li>
