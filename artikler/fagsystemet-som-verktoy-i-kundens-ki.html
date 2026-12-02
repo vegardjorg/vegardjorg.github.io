@@ -1,0 +1,528 @@
+<!doctype html>
+<html lang="nb">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Når fagsystemet blir et verktøy i kundens KI · Vegard Cowie Jørgensen</title>
+  <meta name="description" content="Sikkerhetsarkitektur, autorisasjon og kontrollert utlevering når virksomheter kobler egne KI-agenter til et flerkundesystem over MCP.">
+  <meta name="author" content="Vegard Cowie Jørgensen">
+  <link rel="canonical" href="https://vegardjorg.github.io/artikler/fagsystemet-som-verktoy-i-kundens-ki.html">
+  <link rel="alternate" hreflang="nb" href="https://vegardjorg.github.io/artikler/fagsystemet-som-verktoy-i-kundens-ki.html">
+  <link rel="alternate" hreflang="en" href="https://vegardjorg.github.io/artikler/business-system-as-a-tool-for-customer-ai.html">
+  <link rel="alternate" hreflang="x-default" href="https://vegardjorg.github.io/artikler/fagsystemet-som-verktoy-i-kundens-ki.html">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Når fagsystemet blir et verktøy i kundens KI">
+  <meta property="og:description" content="Sikkerhetsarkitektur, autorisasjon og kontrollert utlevering når virksomheter kobler egne KI-agenter til et flerkundesystem over MCP.">
+  <meta property="og:url" content="https://vegardjorg.github.io/artikler/fagsystemet-som-verktoy-i-kundens-ki.html">
+  <meta property="og:locale" content="nb_NO">
+  <meta property="article:published_time" content="2026-12-02">
+  <meta property="article:author" content="Vegard Cowie Jørgensen">
+  <script type="application/ld+json">
+  {"@context": "https://schema.org", "@type": "Article", "headline": "Når fagsystemet blir et verktøy i kundens KI", "description": "Sikkerhetsarkitektur, autorisasjon og kontrollert utlevering når virksomheter kobler egne KI-agenter til et flerkundesystem over MCP.",
+   "datePublished": "2026-12-02", "inLanguage": "nb", "mainEntityOfPage": "https://vegardjorg.github.io/artikler/fagsystemet-som-verktoy-i-kundens-ki.html",
+   "image": "https://vegardjorg.github.io/assets/portrett.jpg",
+   "author": {"@type": "Person", "name": "Vegard Cowie Jørgensen", "url": "https://vegardjorg.github.io/"}}
+  </script>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%232f5d8a'/%3E%3Ctext x='16' y='22' font-family='Segoe UI,Arial,sans-serif' font-size='15' font-weight='700' text-anchor='middle' fill='%23fff'%3EVCJ%3C/text%3E%3C/svg%3E">
+  <!-- Samme temanøkkel som forsiden og guidene (samme origin). -->
+  <script>(function(){try{var t=localStorage.getItem('in-theme')||'light';if(t!=='system')document.documentElement.setAttribute('data-theme',t);}catch(e){document.documentElement.setAttribute('data-theme','light');}})();</script>
+  <link rel="stylesheet" href="../assets/css/artikkel.css">
+  <link rel="stylesheet" href="../assets/css/figurer.css">
+</head>
+<body>
+  <a class="skip-link" href="#tekst">Hopp til teksten</a>
+  <div class="wrap">
+    <div class="masthead">
+      <a class="home" href="../index.html"><img src="../assets/portrett.jpg" width="30" height="30" alt=""><span>Vegard Cowie Jørgensen</span></a>
+      <div class="verktoy">
+      <a class="sprak" href="business-system-as-a-tool-for-customer-ai.html" hreflang="en" lang="en" title="Read the article in English" aria-label="Read the article in English">EN</a>
+      <button class="theme" id="theme" type="button" aria-label="Bytt til mørkt tema" title="Bytt tema">
+        <svg class="i-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11z"/></svg>
+        <svg class="i-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg>
+      </button>
+      </div>
+    </div>
+
+    <main class="sheet">
+      <article>
+        <header class="art-head">
+          <p class="mono-tag">Artikkel · Sikkerhetsarkitektur og KI</p>
+          <h1>Når fagsystemet blir et verktøy i kundens KI</h1>
+          <p class="dek">Sikkerhetsarkitektur, autorisasjon og kontrollert utlevering når virksomheter kobler egne KI-agenter til et flerkundesystem over MCP</p>
+          <div class="byline">
+            <img src="../assets/portrett.jpg" width="52" height="52" alt="Portrett av Vegard Cowie Jørgensen">
+            <div>
+              <span class="navn">Vegard Cowie Jørgensen</span>
+              <span class="meta">Publisert <time datetime="2026-12-02">2. desember 2026</time> · ca. 39 min lesing</span>
+            </div>
+          </div>
+          <aside class="for-meg" aria-labelledby="for-meg-t">
+            <p class="for-meg-t" id="for-meg-t">Er den for meg?</p>
+            <p>Sannsynligvis, hvis du åpner et system med data som må beskyttes, for KI-agenter du ikke selv kontrollerer.</p>
+          </aside>
+        </header>
+
+        <figure class="afig afig-hero" id="fig-grense" data-fig="grense" data-tittel="Samme fagsystem, ny tillitsgrense">
+          <div class="fig-flate"><p>To arkitekturer side om side. Til venstre ligger både språkmodellen og fagsystemet innenfor fagsystemets kontroll. Til høyre ligger KI-agenten i kundens miljø, med kundens modell, leverandør og minne, og kobler seg til fagsystemet gjennom MCP-inngangen.</p></div>
+          <figcaption><span class="fig-nr">Figur 1</span>Den interne assistenten kjører innenfor det fagsystemet kontrollerer. En ekstern agent ligger hos kunden, og fagsystemet styrer bare hvem som får spørre og hva som går ut.</figcaption>
+        </figure>
+
+        <div class="art-grid">
+          <nav class="toc" aria-label="Innhold">
+            <div class="toc-inner">
+              <details open id="toc-d">
+                <summary><span class="toc-t">Innhold</span></summary>
+                <ol>
+                  <li><a href="#den-nye-tillitsgrensen">Den nye tillitsgrensen</a></li>
+                  <li><a href="#identitet-og-autorisasjon">Identitet og autorisasjon</a></li>
+                  <li><a href="#kontrollert-utlevering">Kontrollert utlevering</a></li>
+                  <li><a href="#misbruk-og-tilbakekalling">Misbruk og tilbakekalling</a></li>
+                  <li><a href="#menneskene-i-systemet">Menneskene i systemet</a></li>
+                  <li><a href="#hvordan-grensen-testes">Hvordan grensen testes</a></li>
+                  <li><a href="#valg-jeg-endret-underveis">Valg jeg endret underveis</a></li>
+                  <li><a href="#det-leverandoren-ikke-kan-garantere">Det leverandøren ikke kan garantere</a></li>
+                  <li><a href="#sjekkliste-et-fagsystem-apnet-for-eksterne-ki-agenter">Sjekkliste: et fagsystem åpnet for eksterne KI-agenter</a></li>
+                  <li><a href="#avslutning">Avslutning</a></li>
+                  <li><a href="#kilder">Kilder</a></li>
+                </ol>
+              </details>
+            </div>
+          </nav>
+
+          <div class="art-body" id="tekst">
+            <p>I en <a href="ki-assistent-med-brukerens-tilganger.html">tidligere artikkel</a> beskrev jeg hvordan en KI-assistent kan bygges inn i et fagsystem uten å få mer tilgang enn brukeren. Denne artikkelen handler om den motsatte retningen: hvordan fagsystemet kan åpnes for en agent som tilhører kunden. Model Context Protocol (MCP) gjør tilkoblingen enkel. Denne gangen eier jeg ikke modellen. Leverandøren, regionen og minnet er kundens valg. Jeg beskriver prinsippene jeg bygger etter, avveiningene underveis og valgene jeg endret da trusselmodellen ble tydeligere.</p>
+            <aside class="oppsummert" aria-labelledby="kort-oppsummert">
+            <p class="oppsummert-t" id="kort-oppsummert">Kort oppsummert</p>
+            <ul>
+            <li>Den interne assistenten skal aldri se mer enn brukeren. En ekstern agent skal i tillegg bare få det virksomheten har bestemt at kan forlate systemet. Det er to ulike sikkerhetsegenskaper, og den andre må håndheves for seg.</li>
+            <li>Agenten får et smalt, opakt token fra en egen autorisasjonsserver. For forretningsdata virker tokenet bare mot én inngang i databasen, og ingen tilgang er bakt inn i det.</li>
+            <li>Verktøyfunksjonene eies av en rolle som ikke kan omgå radnivåsikkerheten, og hver funksjon filtrerer i tillegg selv på virksomhet, profil og tilgang. De to lagene skal holde hver for seg.</li>
+            <li>Ved hvert kall regnes tilgangen ut på nytt som snittet av den ansattes tilganger, godkjenningen ved tilkobling, virksomhetens policy og eventuelle begrensninger for den ansatte.</li>
+            <li>Hvert felt i hvert svar har en personvernklasse og en form. Et felt uten klasse går ikke ut. Fritekst om hendelser og personer går aldri ut.</li>
+            <li>Minstegrupper, faste tidsvinduer, datoer uten klokkeslett og et daglig frosset grunnlag reduserer risikoen for at aggregater peker ut enkeltpersoner. Utledning på tvers av mange svar er en restrisiko.</li>
+            <li>Kunden styrer agentene selv: av som standard, godkjente klienter, oversikt, styring per ansatt og nødbryter.</li>
+            <li>Kall-loggen inneholder hva som ble spurt om og hvor mye som kom ut, aldri verdier eller innhold.</li>
+            <li>Utleveringsgrensen testes deterministisk i databasen. Kjøringer med ekte agenter er måling.</li>
+            </ul>
+            </aside>
+            <h2 id="den-nye-tillitsgrensen">Den nye tillitsgrensen</h2>
+            <p>Når jeg bygger assistenten selv, velger jeg modell, leverandør, region, lagringsregler og verktøy. Med en ekstern agent kontrollerer jeg bare hva systemet svarer når agenten spør. Alt etter svaret ligger hos kunden og kundens leverandør.</p>
+            <p>Det endrer trusselmodellen på fire punkter.</p>
+            <p><strong>Agenten kan være manipulert.</strong> Kunden ber kanskje agenten oppsummere en e-post som inneholder en instruks om å hente alle opplysninger om de ansatte. Jeg kan ikke hindre forsøket. Jeg kan begrense hva forsøket får utlevert.</p>
+            <p><strong>Det som er utlevert, kan ikke kalles tilbake.</strong> KI-leverandører kan lagre samtaler og minner, og forbrukerkontoer kan brukes til trening. Da er leverandøren ikke lenger kundens databehandler for den bruken. Hvert felt som sendes ut, må regnes som varig utenfor min retensjon og sletting.</p>
+            <p><strong>Leverandøren er en egen risiko.</strong> Én klientleverandør kan holde token for tilkoblinger hos mange virksomheter. Blir den kompromittert, kan alle tilkoblingene hos den leverandøren være utsatt samtidig.</p>
+            <p><strong>Agenten er en maskin.</strong> Den spør raskt, mye og systematisk. Et rimelig spørsmål fra et menneske kan bli kartlegging når det stilles tusen ganger av en løkke.</p>
+            <p>Hovedprinsippet følger av dette: vernet ligger i det jeg kontrollerer, altså hvem som får spørre og hva som går ut. Det finnes ingen språkmodell på min side av grensen. Verktøyene er deterministiske funksjoner med skjema for inn- og utdata, og agenten gjør resten.</p>
+            <h3 id="leserett-gir-ikke-rett-til-utlevering">Leserett gir ikke rett til utlevering</h3>
+            <p>Tilgangskontroll avgjør hva brukeren får se. Utleveringskontroll avgjør hvor opplysningene får gå. Et vanlig fagsystem spør om brukeren kan lese en rad. Et system som åpner for eksterne agenter, må også spørre om brukeren kan gi opplysningen videre gjennom denne integrasjonen, til dette miljøet. Svaret settes sammen av fem lag:</p>
+            <div class="tabell"><table>
+            <thead><tr><th scope="col">Lag</th><th scope="col">Spørsmål</th></tr></thead><tbody>
+            <tr><th scope="row">Identitet</th><td>Er tokenet gyldig, og tilhører det en aktiv profil?</td></tr>
+            <tr><th scope="row">Tilganger i virksomheten</th><td>Har den ansatte tilgang til opplysningen i appen akkurat nå?</td></tr>
+            <tr><th scope="row">Integrasjonen</th><td>Har virksomheten slått på agenter og godkjent denne klienten?</td></tr>
+            <tr><th scope="row">Omfang</th><td>Godkjente den ansatte denne kategorien verktøy ved tilkobling?</td></tr>
+            <tr><th scope="row">Utlevering</th><td>Kan disse feltene forlate systemet på virksomhetens nivå?</td></tr>
+            </tbody></table></div>
+            <p>Effektiv tilgang er snittet av den ansattes tilganger, omfanget den ansatte godkjente, virksomhetens policy og begrensninger for den ansatte. Ingenting av dette ligger i tokenet. Mister den ansatte en tilgang, faller den for agenten på neste kall. Slutter den ansatte, avsluttes profilen og tilkoblingen med den. Omfangene er delmengder av tilganger og har ingen kobling til rollenavn. Ber agenten om noe utenfor omfanget, får den en feil som sier hvilket omfang som mangler, og et utvidet omfang krever ny godkjenning.</p>
+            <figure class="afig" id="fig-leserett" data-fig="leserett" data-tittel="Leserett gir ikke rett til utlevering">
+              <div class="fig-flate"><p>Effektiv tilgang er snittet av den ansattes tilganger, virksomhetens policy for agenter, omfanget den ansatte godkjente og begrensninger for den ansatte. Deretter avgjør en egen utleveringskontroll hvilke felt som kan forlate systemet. I eksempelet får agenten antall åpne oppgaver, status og frist, men ikke ansvarlig person, fritekst eller virksomhetens egne vurderinger.</p></div>
+              <figcaption><span class="fig-nr">Figur 2</span>Effektiv tilgang er snittet av fire sett og regnes ut ved hvert kall. Før noe går ut, avgjør utleveringskontrollen hvilke felt som kan forlate systemet. Rammene er en forenkling av snittet.</figcaption>
+            </figure>
+            <p>MCP-spesifikasjonen dekker autorisasjon på transportnivå, tokenets publikum og forbudet mot å sende tokenet videre. Det er et nødvendig fundament. Reglene for hva som kan utleveres, må ligge i applikasjonen.</p>
+            <h3 id="godkjent-klient-betyr-ikke-godkjent-konto">Godkjent klient betyr ikke godkjent konto</h3>
+            <p>Virksomheten godkjenner et klientprogram. Hvilken konto den ansatte bruker i programmet, ser jeg ikke.</p>
+            <div class="tabell"><table>
+            <thead><tr><th scope="col">Det jeg kan kontrollere</th><th scope="col">Det jeg ikke kan kontrollere</th></tr></thead><tbody>
+            <tr><th scope="row">Klientens id og omdirigeringsadresser</th><td>Om kontoen er privat eller styrt av virksomheten</td></tr>
+            <tr><th scope="row">Virksomhetens godkjenning av klienten</th><td>Leverandørens lagringsinnstillinger for kontoen</td></tr>
+            <tr><th scope="row">Hvilke felt som utleveres</th><td>Hvilken modell klienten bruker</td></tr>
+            <tr><th scope="row">Hvor lenge tilkoblingen lever</th><td>Hva klienten gjør med det den mottar</td></tr>
+            </tbody></table></div>
+            <p>En godkjent klient-id viser ikke at behandlingen skjer i virksomhetens eget bedriftsmiljø. Det påvirker avtalene, vurderingen av overføring og hvor mye som kan sendes ut. Derfor sender første fase ingen navn, kontaktdata eller fritekst, bare tall, datoer og faste verdier, og virksomheten må bekrefte ansvaret før funksjonen slås på.</p>
+            <p>Klient-id-en beviser heller ikke hvilken programvare som faktisk kaller. Klientene er offentlige og har ingen hemmelighet. Eksakte omdirigeringsadresser, PKCE og den ansattes godkjenning gjør det vanskelig å kapre en tilkobling, men de attesterer ikke programmet. Det jeg kan blokkere med sikkerhet, er tilkoblingene som er registrert under en klientidentitet.</p>
+            <h3 id="hvorfor-apne-i-det-hele-tatt">Hvorfor åpne i det hele tatt</h3>
+            <p>Mitt første standpunkt var å la være. MCP-flaten var den mest angrepne delen av KI-infrastrukturen, og en intern assistent dekket behovet. Jeg gjorde likevel verktøykatalogen deklarativ, slik at en ekstern flate senere kunne bli en tynn adapter.</p>
+            <p>Standpunktet endret seg da det ble tydelig at stadig flere arbeider i egne agenter i det daglige. Det jeg liker best ved denne utviklingen, er at brukeren slipper å lære et nytt grensesnitt for hver oppgave. Fagsystemene kan fortsatt være spesialister på sitt område, mens agenten hjelper brukeren å arbeide på tvers av dem. Verdien i et fagsystem ligger i fagreglene, dataene, tilgangene og arbeidsflytene. Skjermbildene trengs fortsatt til oversikt, visualisering og sammensatte oppgaver, men de behøver ikke være den eneste inngangen.</p>
+            <p>Tre valg avgrenser hva som åpnes:</p>
+            <ul>
+            <li>Daglig drift og igangsetting. Agenten skal svare på hva som forfaller, hva som står åpent og hva loven krever. Eksport og fulle lister finnes ikke i agentflaten i noen fase. Den som trenger et uttrekk, logger inn.</li>
+            <li>Mal i stedet for data der det holder. Skal agenten hjelpe med noe nytt, får den struktur og lovhenvisninger fra en publisert mal, med en lenke inn i systemet. Virksomhetens egne vurderinger følger ikke med.</li>
+            <li>Ett register, flere adaptere. Verktøyene beskrives én gang, med navn, tilgangskrav, omfang og skjema for inn- og utdata. MCP-adapteren leser registeret, og et REST-grensesnitt for integrasjonsplattformer kan lese det samme senere. En paritetssjekk feiler hvis databasens katalog og registeret er uenige om navn, tilgang, kategori, personvernklasse, argumenter eller felt.</li>
+            </ul>
+            <h2 id="identitet-og-autorisasjon">Identitet og autorisasjon</h2>
+            <h3 id="egen-smal-autorisasjonsserver">Egen, smal autorisasjonsserver</h3>
+            <p>Utgangspunktet var plattformens innebygde OAuth-server, og jeg testet den i en kort spike før jeg bygget noe. Den støttet PKCE, metadata og dynamisk registrering. Den manglet støtte for klientmetadata som dokument, bandt ikke tokenet til ressursen og hadde ikke egne omfang. Det avgjørende funnet var at agentens token var en fullverdig innloggingsøkt. Med den kunne agenten lese e-postadressen, registrere en ny tofaktormetode og bytte passord, og dermed låse brukeren ute. Ambisjonen var å gi agenten tilgang til forfallsdatoer. Muligheten til å bytte brukerens passord var en mindre ønsket tilleggsfunksjon. Ingen innstilling stengte dette. Et lekket token kunne gitt kontoovertakelse.</p>
+            <figure class="afig" id="fig-token" data-fig="token" data-tittel="To token med ulikt skadepotensial">
+              <div class="fig-flate"><p>Til venstre: plattformens innebygde token var en full innloggingsøkt som ga tilgang til forretningsdata via REST, e-postadressen, registrering av ny tofaktor og passordbytte. Til høyre: det valgte, opake tokenet lever i 15 minutter, er bundet til ressursen og gir bare tillatte verktøy gjennom MCP-inngangen.</p></div>
+              <figcaption><span class="fig-nr">Figur 3</span>I forundersøkelsen var plattformens token en full innloggingsøkt. Det valgte tokenet er bundet til MCP-ressursen, og tilkoblingen slås opp ved hvert kall.</figcaption>
+            </figure>
+            <p>Jeg så også på ferdige autorisasjonsservere og tjenester. De løste protokollen, men flyttet sannheten om tilkoblinger ut av databasen og la til en underleverandør. Valget ble en egen, smal server i to serverfunksjoner, én for OAuth og én for MCP, siden de har ulik feilsemantikk og ulike grenser. Den innebygde OAuth-serveren er slått av i alle miljøer, og en sjekk i byggekjeden passer på det. Valget vurderes på nytt når plattformen kan begrense slike økter og binde token til ressurs.</p>
+            <p>En egen autorisasjonsserver er mer sikkerhetskritisk kode å eie, og små protokollfeil kan få store følger. Valget er gjort bevisst ut fra denne trusselmodellen, og det stiller strengere krav til testing og gjennomgang. Som generelt mønster anbefaler jeg det ikke. Jeg avgrenser den ved å skrive minst mulig selv: ingen egen kryptografi, ingen signerte token, ingen innlogging eller tofaktor (det skjer i den vanlige appen), standard URL-parsing og en godkjenningsside som er en vanlig side i appen. Serveren følger disse standardene:</p>
+            <div class="tabell"><table>
+            <thead><tr><th scope="col">Standard</th><th scope="col">Hva den dekker her</th></tr></thead><tbody>
+            <tr><th scope="row">RFC 9700</th><td>Gjeldende sikkerhetspraksis for OAuth 2.0, blant annet roterende refresh for offentlige klienter</td></tr>
+            <tr><th scope="row">RFC 7636</th><td>PKCE, bare med S256 og uten nedgradering til <code>plain</code></td></tr>
+            <tr><th scope="row">RFC 8707</th><td>Ressursindikator, så tokenet er bundet til én ressurs</td></tr>
+            <tr><th scope="row">RFC 8414</th><td>Metadata for autorisasjonsserveren</td></tr>
+            <tr><th scope="row">RFC 9728</th><td>Metadata for den beskyttede ressursen</td></tr>
+            <tr><th scope="row">RFC 9207</th><td>Utstederen oppgis i autorisasjonssvaret</td></tr>
+            <tr><th scope="row">RFC 7009</th><td>Tilbakekalling av token</td></tr>
+            <tr><th scope="row">MCP-spesifikasjonen</th><td>Autorisasjon og protokoll i versjonene 2025-11-25 og 2026-07-28, med klientmetadata som dokument</td></tr>
+            </tbody></table></div>
+            <p>Prinsippene:</p>
+            <ul>
+            <li>Opakt token. Tokenet er en tilfeldig verdi på 256 bit med et fast prefiks og en kort sjekksum. Bare en hash lagres. Prefikset gjør at en lekket verdi kan finnes med hemmelighetsskanning, og sjekksummen lar serverfunksjonen avvise søppel uten databasekall. Et signert token med plattformens nøkkel ville blitt godtatt av databasens REST-grensesnitt og innloggingstjenesten. Et signert token med egen nøkkel ga ingen fordel, siden tilkoblingen likevel slås opp ved hvert kall. Det opake tokenet kan tilbakekalles og trenger ingen signeringsnøkkel.</li>
+            <li>Bearer-token med kort levetid. Den som stjeler et tilgangstoken, kan bruke det til det utløper etter 15 minutter eller blir tilbakekalt. Avsenderbundne token (DPoP) er vurdert, men de store klientene støtter dem ikke i dag. De er aktuelle for egne klienter senere.</li>
+            <li>Bare autorisasjonskode med PKCE. Koden lever i 60 sekunder og lagres bare som hash. Innløsningen er atomisk, og koden er bundet til klient, ressurs og omdirigeringsadresse. Et feilet forsøk på verifikasjon dreper koden, og en gjenbrukt kode tilbakekaller det den ga.</li>
+            <li>Eksakt omdirigering. Omdirigeringsadressen sammenlignes som rå streng mot katalogen, uten normalisering. Feil før adressen er validert vises som en feilside og sendes aldri som omdirigering. Lokale adresser og IP-adresser kan ikke stå i katalogen uten en ny migrasjon. Klienter som bruker en lokal adresse på utviklerens maskin, er utelatt til de har fått en egen regel med egne tester.</li>
+            <li>Bare kjente klienter. Klientene kommer fra en katalog med eksakt klient-id og eksakte adresser, aldri vertsmønstre. Ingen klient er tillatt i en virksomhet før en administrator har valgt den.</li>
+            <li>Klientens egne metadata vises aldri. Navn og logo som klienten oppgir selv, kan være rettet mot den som godkjenner. Godkjenningssiden viser navnet og domenet fra katalogen.</li>
+            <li>Hver tilkobling krever et nytt klikk med fersk tofaktor, også for kontoer som ellers ikke bruker tofaktor. Godkjenningen huskes aldri. Den nektes i en impersoneringsøkt, også en som er glemt åpen, og plattformens driftskontoer kan ikke koble til agenter. Andre i virksomheten med rett til å styre agenter varsles i samme transaksjon.</li>
+            <li>Godkjenningen er bundet til nettleseren. En intern gjennomgang viste at en videresendt godkjenningslenke kunne la en angriper fullføre flyten med sin egen PKCE. Godkjenningen krever nå både en engangsverdi i en sikker informasjonskapsel på serverens domene og et engangstoken som bare gis til den innloggede kontoen. Informasjonskapselen er bundet til vertsnavnet og sendes ikke med forespørsler fra andre nettsteder. Sidene i flyten kan ikke vises i en ramme på et annet nettsted, og ingen svar med token mellomlagres.</li>
+            <li>Levetider er data. Tilgangstokenet lever i 15 minutter, refresh-tokenet faller etter 30 dager uten bruk, og tilkoblingen har et absolutt tak på 90 dager. Verdiene står i en katalog med gulv og tak og kan endres uten ny kode. Virksomhetens vanlige grense for øktlengde gjelder godkjenningsøkten. Agenten styres av sine egne levetider og brytere.</li>
+            <li>Roterende refresh med gjenbruksdeteksjon. Brukes et refresh-token to ganger, tilbakekalles hele familien, også når gjenbruket gjelder en eldre generasjon. Jeg valgte bort et nådevindu for parallell fornying. Et slikt vindu ville latt et stjålet token brukes uten at familien ble tilbakekalt. Prisen er at en klient som fornyer to ganger samtidig, eller som prøver på nytt etter å ha mistet svaret på en fornying, må koble til på nytt. Jeg måler hvor ofte en tilkobling tilbakekalles kort tid etter en rotasjon, og viser tallene kappløp og ikke tyveri, vurderer jeg et smalt vindu.</li>
+            <li>Tilbakekalling bundet til klienten. Klient-id-en beviser ikke hvem som spør, så først ville jeg la alle som har tokenet, tilbakekalle det. RFC 7009 krever likevel at serveren sjekker at tokenet ble utstedt til klienten som ber om tilbakekalling, og den sjekken gjør serveren.</li>
+            <li>Fast adresse fra første dag. Kunden limer inn adressen én gang. Den står på et eget domene, med egen utsteder per miljø, og bygges fra konfigurasjon, aldri fra forespørselens vertsfelt.</li>
+            </ul>
+            <h3 id="en-inngang-for-forretningsdata">Én inngang for forretningsdata</h3>
+            <p>Alt agenten leser av forretningsdata, går gjennom én funksjon i databasen. Innloggingsflyten har egne, smale funksjoner ved siden av. Serverfunksjonen foran er en tynn adapter uten modell og uten økt.</p>
+            <p>Veien inn har flere ledd. Proxyen finnes fordi oppdagelsesadressen for OAuth-metadata ikke kunne rutes direkte til serverfunksjonen, og fordi adressen kunden har limt inn, aldri skal endres. Proxyen filtrerer headere, sender bare de fem som trengs videre, legger på en delt hemmelighet og har ingen egen logging. Serverfunksjonen sjekker hemmeligheten først, i konstant tid. Mangler den, avvises kallet med et tomt 404-svar. Ingen kontroll finnes bare i proxyen, fordi adressen til serverfunksjonen også er offentlig.</p>
+            <p>For veien fra serverfunksjonen til databasen vurderte jeg tre muligheter:</p>
+            <ol>
+            <li>En tjenesterolle som omgår radnivåsikkerheten. Den ble avvist fordi én kodefeil ville gitt full tilgang.</li>
+            <li>Inngangen åpnet for den anonyme rollen. Den ble avvist fordi den anonyme nøkkelen er offentlig. Proxy, opphavssjekk, skanner og fartsgrenser i serverfunksjonen ville blitt valgfrie, og alt vern mot gjetting måtte ligget i databasen.</li>
+            <li>En egen innloggingsrolle gjennom tilkoblingspoolen, som bare kan kalle inngangen.</li>
+            </ol>
+            <p>Jeg valgte den tredje med et latenskrav om p95 under rundt 100 millisekunder. I testmiljøet målte jeg 200 varme kall over en åpen forbindelse og 200 kalde kall med ny forbindelse, etter hverandre mot en tidlig versjon av inngangen. Varme kall ga p95 på 26 millisekunder og kalde kall 193 millisekunder, uten feil. Kravet holdt for varme kall og falt for kalde. Kravet ble justert: varme kall styrer, og kalde kall skal ligge under rundt 250 millisekunder. En offentlig inngang veide tyngre enn et kaldt kall på to tidels sekund. Jeg var mer villig til å justere et ytelseskrav enn en sikkerhetsgrense.</p>
+            <p>Rollen kan logge inn, arver ingenting og kan ikke brukes av REST-laget. Den har bare rett til å kalle inngangene, ingen tabellrettigheter, et tak på ti samtidige tilkoblinger, korte tidsgrenser for spørringer, låser og ledige transaksjoner, og ingen logging av spørringer. Skjemaet med agentfunksjonene er ikke eksponert i REST-laget. Inngangen kjører med eierens rettigheter og fast søkesti, fordi den må lese tokener, brytere, budsjett og logg som agenten aldri skal nå. Tilkoblingstaket er lavt med vilje, så agentflaten aldri kan ta tilkoblingene vanlige brukere trenger, og det er satt ut fra målt bruk og kan justeres.</p>
+            <p>Verktøyfunksjonene er skilt fra inngangen. De eies av en egen rolle som ikke kan logge inn, ikke kan omgå radnivåsikkerheten, ikke eier noen tabeller og bare har lesetilgang til tabellene verktøyene trenger. Inngangen setter den samme konteksten som en vanlig innlogging før den kaller verktøyet, så policyene gjelder for agenten slik de gjelder for brukeren. Rollen må ligge i eierskapet. En funksjon som kjører med eierens rettigheter, kan ikke bytte rolle underveis.</p>
+            <figure class="afig" id="fig-databaselag" data-fig="databaselag" data-tittel="Lagene i databasen">
+              <div class="fig-flate"><p>Kallet går fra agenten gjennom proxyen i EU og serverfunksjonen til en innloggingsrolle i PostgreSQL som bare kan kalle inngangen. Inngangen setter identitetskonteksten og kaller verktøyfunksjonen, som har et eksplisitt filter og RLS-policyer. Begge lagene bruker det samme grunnlaget av identitetskontekst og tilgangsfunksjoner. Bare rader fra virksomhet A kommer ut.</p></div>
+              <figcaption><span class="fig-nr">Figur 4</span>Agenten når forretningsdata bare gjennom inngangen, og bare inngangen setter identitetskonteksten. Filteret og RLS deler konteksten og tilgangsfunksjonene. Svaret går tilbake gjennom feltkartet i inngangen og skanneren i serverfunksjonen.</figcaption>
+            </figure>
+            <p>Det siste var grunnen til at jeg først la radnivåsikkerheten til side i agentflaten. I forundersøkelsen prøvde jeg å bytte til den vanlige brukerrollen inne i inngangen, og databasen nektet. En egen eierrolle var et alternativ, men policyene gjaldt bare den vanlige brukerrollen, og løsningen så ut som mer arbeid enn den var verdt. Funksjonene fikk eksplisitte filtre i stedet. Ved en senere gjennomgang av designet ble det tydelig at radnivåsikkerheten ikke lenger var det siste vernet. Jeg tok spørsmålet opp igjen med eierskapet som utgangspunkt, og policyene utvides til den nye rollen.</p>
+            <p>Hver funksjon filtrerer i tillegg selv på virksomhet, profil og tilgang, med de samme tilgangsfunksjonene som policyene bruker. Jeg vurderte å fjerne filtrene når policyene gjelder, og valgte å beholde dem. Lagene fanger ulike feil. En policy som er for vid, stoppes av filteret, og et filter med en feil stoppes av policyen. Feltkartet fanger ingen av delene, siden et tillatt felt fra feil virksomhet fortsatt er et tillatt felt. Filtrene gir også feilsemantikken jeg vil ha: en id fra en annen virksomhet gir samme svar som en id som ikke finnes. Prisen er noen millisekunder per kall for policyene, og den er liten mot verdien av et lag som holder alene.</p>
+            <p>Lagene er likevel ikke helt uavhengige. De deler identitetskonteksten inngangen setter, og de samme tilgangsfunksjonene. En feil der kan få begge lagene til å godta det samme oppslaget. Inngangen er derfor det leddet som etablerer identiteten, og bare inngangen skal sette konteksten. Databasen hindrer ikke i seg selv andre funksjoner i å sette den, så en automatisk kontroll i byggekjeden verifiserer at ingen andre funksjoner gjør det. De felles funksjonene testes for seg i agentkonteksten: manglende kontekst gir ingen rader, og motstridende virksomhet og profil gir nekt.</p>
+            <p>Hvert lag testes også alene. Prober med to virksomheter og flere tilgangsnivåer i samme virksomhet kjøres mot hvert verktøy. En sabotert kopi av ett filter skal fortsatt gi null rader fra en annen virksomhet, og det samme skal gjelde når radnivåsikkerheten er slått av og bare filtrene står. En probe sjekker at radnivåsikkerheten faktisk er aktiv for hver tabell i den konteksten verktøyet leser i, og views i kallgrafen kjører med kallerens rettigheter. Inngangen kontrollerer etter at konteksten er satt, at virksomhet og profil stemmer med tilkoblingen. De automatiske kontrollene for tabeller med særlige kategorier og for plattformens tilgang dekker også skjemaet med agentfunksjonene. En statisk sjekk i byggekjeden feiler hvis en verktøyfunksjon får en eier som kan omgå radnivåsikkerheten, leser hemmeligheter for tjenestetilgang eller kaller noe annet enn inngangene. Utenom forbindelsen til databasen kan ingen funksjon i kjeden gjøre utgående nettkall, og en egen probe passer på at det forblir slik.</p>
+            <figure class="afig" id="fig-testlag" data-fig="testlag" data-tittel="Hvert lag testes alene">
+              <div class="fig-flate"><p>Tre testoppsett. A: filter og RLS virker. B: filteret er en sabotert kopi, og RLS stopper oppslaget. C: RLS er slått av, og filteret stopper oppslaget. I alle tre skal et oppslag mot en annen virksomhet gi null rader. Det felles grunnlaget testes for seg.</p></div>
+              <figcaption><span class="fig-nr">Figur 5</span>Et oppslag mot en annen virksomhet skal gi null rader i alle tre oppsettene. Lagene deler et felles grunnlag, som testes for seg. Figuren viser testoppsettet uten måleresultater.</figcaption>
+            </figure>
+            <p>Inngangen gjør dette ved hvert kall:</p>
+            <ol>
+            <li>Nullstiller alle øktinnstillinger kalleren kan ha satt, slik at en gjenbrukt forbindelse ikke tar med seg kontekst. En probe kontrollerer at konteksten er innestengt i transaksjonen.</li>
+            <li>Slår opp tokenet. Ukjent, utløpt og tilbakekalt token gir samme svar.</li>
+            <li>Sjekker brytere på plattform, virksomhet og ansatt, at klienten er godkjent etter virksomhetens regel for mottakermiljøer, at virksomheten og profilen er aktive, at kontoen ikke er en driftskonto, og at kallet er innenfor fartsgrensene.</li>
+            <li>Setter agentkonteksten lokalt i transaksjonen, med virksomhet og profil fra tilkoblingen og laveste autentiseringsnivå. Agenten får aldri et høyere nivå, og tofaktoren ved tilkoblingen regnes aldri som fersk tofaktor ved senere kall. Kontroll av sterk autentisering for vanlige økter fikk en egen gren for agenter, som bygger på at tofaktor var fersk ved tilkoblingen.</li>
+            <li>Slår opp verktøyet i katalogen og sjekker omfang, kategori, personvernklasse og den ansattes tilganger. Bare argumentnavn katalogen kjenner, slipper gjennom, så virksomhet og person kan aldri sendes inn som argument.</li>
+            <li>Kaller verktøyfunksjonen med et navn fra katalogen, aldri fra inndata, og trekker fra lesebudsjettet, kutter ved radtaket, filtrerer feltene og skriver kall-loggen.</li>
+            </ol>
+            <p>Feilene har faste koder. En databasefeil kan gjenta verdien som ble sendt inn, for eksempel et navn agenten limte inn fra en e-post, så verken feiltekst eller inndata går tilbake. En id fra en annen virksomhet gir samme svar som en id som ikke finnes. Mangler den ansatte en tilgang, svarer inngangen med «verktøy nektet» i stedet for en autorisasjonsfeil. Klienter tolker en autorisasjonsfeil som et krav om ny innlogging og går i løkke.</p>
+            <p>Lista over verktøy krever gyldig token og er tom når en av sjekkene feiler. Den filtreres ikke på den ansattes tilganger. Lista er en visning, og det er kallet som sjekkes.</p>
+            <h2 id="kontrollert-utlevering">Kontrollert utlevering</h2>
+            <h3 id="verktoyene-hvor-lite-trenger-agenten">Verktøyene: hvor lite trenger agenten</h3>
+            <p>Hvert verktøy er laget for én oppgave og henter bare feltene oppgaven trenger, med fast radtak per kall. Jeg gikk gjennom alle verktøyene til den interne assistenten og plasserte hvert av dem i en fase eller i «aldri». Av de 58 ble 13 slått sammen til ti eksterne verktøy i første fase, flere ble utsatt til senere faser, og noen fikk «aldri».</p>
+            <p>Prinsippene:</p>
+            <ul>
+            <li>Aggregat i stedet for liste der en liste kan peke ut personer. Agenten får tall per status og alvorlighet.</li>
+            <li>Lenken er en ventil for personopplysninger. Agenten peker på saken, og mennesket ser detaljene i systemet med sine egne tilganger. En lenke med en stabil id for en person eller hendelse kan selv bidra til sammenstilling, så lenkene bærer bare id-er som allerede er klassifisert for utlevering.</li>
+            <li>Ingen navnesøk. Et verktøy som slår opp personer på navn, svarer på om en bestemt person arbeider der. Slike innganger finnes ikke i agentflaten.</li>
+            <li>Ingen uttrekk. Fast radtak, ingen blaing med markør, og datoargumenter bundet til et driftsvindu. Kontrollen er strukturell: utdataskjemaet kan ikke tillate flere elementer enn radtaket.</li>
+            <li>Rangering, evaluering og tildeling av arbeid til enkeltansatte går aldri via en ekstern agent. Det er slike bruksområder KI-forordningen regner som høyrisiko i arbeidslivet.</li>
+            <li>Datoer uten klokkeslett der klokkeslettet ikke trengs. En frist som settes et fast antall timer etter en melding, avslører når meldingen ble sendt. Frister rundes derfor til dato, og oppgaver som springer ut av en melding om personskade, er ikke med i agentflaten.</li>
+            <li>Eget innhold følger ikke med. Kursmateriale og annet innhold som er en del av produktet, sendes ikke ut, siden et masseuttrekk ville kopiert produktet.</li>
+            <li>Smal protokollflate. Batch, sampling, elicitation, roots, ressurser og ferdige prompter er av. Bare fem metoder er tillatt. Kroppen har et tak på 32 KiB, og serveren er tilstandsløs.</li>
+            </ul>
+            <p>Et deterministisk verktøy uten språkmodell hos meg gjør også den juridiske vurderingen enklere. Serveren gjør oppslag og filtrering. Kommisjonens retningslinjer om definisjonen av et KI-system holder slike regelbaserte oppslag utenfor. Det gjelder denne komponenten. Det samlede systemet og bruken av det vurderes for seg, og en jurist skal bekrefte vurderingen.</p>
+            <h3 id="felt-for-felt">Felt for felt</h3>
+            <p>Radnivåsikkerhet avgjør hvilke rader brukeren kan se. Den sier ingenting om hvilke felt som er trygge å sende ut. En bruker som kan åpne en hendelse i appen, ser også beskrivelsen, og den kan inneholde navn og helseopplysninger.</p>
+            <p>Hvert felt i hvert agentsvar har derfor en personvernklasse etter hva feltet er ment å inneholde:</p>
+            <div class="tabell"><table>
+            <thead><tr><th scope="col">Klasse</th><th scope="col">Tiltenkt innhold</th></tr></thead><tbody>
+            <tr><th scope="row">0</th><td>Kontrollerte verdier som ikke identifiserer direkte: tall, datoer, kontrollert vokabular, lovtekst, systemets egne katalogtekster</td></tr>
+            <tr><th scope="row">1</th><td>Virksomhetstekst: navn på rutiner, rom og dokumenter</td></tr>
+            <tr><th scope="row">2</th><td>Navn, id og kontaktdata for ansatte</td></tr>
+            <tr><th scope="row">3</th><td>Opplysninger med forhøyet personvernrisiko</td></tr>
+            <tr><th scope="row">F</th><td>Fritekst om hendelser og personer</td></tr>
+            </tbody></table></div>
+            <p>Om noe er en personopplysning, avhenger ikke av datatypen. En dato kan være en persons første sykedag, og et romnavn kan inneholde navnet på en ansatt. Klassen sier hva feltet er laget for. Innholdet og konteksten, særlig sammen med andre felt, kan være noe annet. Feltkartet håndhever klassen, men garanterer ikke innholdet. Første fase sender derfor bare felt i klasse 0 som verktøyene selv regner ut eller henter fra kontrollerte lister. Virksomhetstekst fra klasse 1 kan gi navn på avveie og krever et eget valg fra virksomheten.</p>
+            <p>Hvert felt har også en form: full, pseudonym eller aldri. Jeg vurderte en redusert form med fornavn og initial. Den ble lagt til side, fordi pseudonym, rolle, lenke og den ansattes egne data dekket behovet. Formen er reservert, og den automatiske kontrollen feiler hvis noen tar den i bruk.</p>
+            <p>Vernet har fire lag:</p>
+            <ol>
+            <li>Databasekatalogen kan ikke inneholde klasse 3 eller F.</li>
+            <li>Hver verktøyfunksjon projiserer bare de feltene virksomhetens nivå tillater.</li>
+            <li>Inngangen filtrerer svaret mot et feltkart før det forlater databasen. Et felt går ut bare når stien står i kartet med en tillatt klasse og form. Alt annet fjernes.</li>
+            <li>Serverfunksjonen projiserer på utdataskjemaet og skanner hele svaret etter mønstre som fødselsnummer, e-post og telefon. Et treff avviser hele svaret og logges uten innhold. Navn kan ikke fanges med mønstre, så skanneren er et sikkerhetsnett bak feltkartet.</li>
+            </ol>
+            <figure class="afig" id="fig-felt" data-fig="felt" data-tittel="Felt for felt">
+              <div class="fig-flate"><p>Seks felt fra en konstruert rad passerer fire lag. Helseopplysning og fritekst stoppes i databasekatalogen. Rutinenavn og ansvarlig person stoppes i verktøyets projeksjon. Status og frist går ut. Et skannertreff avviser hele svaret.</p></div>
+              <figcaption><span class="fig-nr">Figur 6</span>Konstruert eksempel. Hvert felt har en klasse, og i første fase går bare klasse 0 ut. Lag 3 og 4 er sikkerhetsnett: feltkartet fjerner alt som ikke står i det, og et skannertreff avviser hele svaret.</figcaption>
+            </figure>
+            <p>Klassifiseringen bor i databasen, i de samme funksjonene som henter dataene. Serverfunksjonen kontrollerer bare. En probe kaller hvert aktivt verktøy gjennom inngangen og krever at hver sti i svaret står i feltkartet. Den følger også kallgrafen fra hvert verktøy og feiler hvis den når en tabell med særlige kategorier. Kvasi-identifikatorer som dato, kategori og avdeling kan ikke stå i samme listeelement som et personfelt. Hver for seg gir de lav risiko for identifisering, men sammen kan de peke ut én person.</p>
+            <h3 id="pseudonymer">Pseudonymer</h3>
+            <p>Første fase sender ingen pseudonymer. De hører til en senere fase, når en agent som skal hjelpe med oppfølging, må kunne vise til den samme personen som sist uten å få navnet.</p>
+            <ul>
+            <li>Per tilkobling. Samme ansatt har ulike pseudonymer i ulike tilkoblinger, så to agenter kan ikke koble identitetene direkte ved hjelp av pseudonymene.</li>
+            <li>Roteres per periode. Leverandørens minne kan ellers samle opplysninger om ett pseudonym over måneder, til det i praksis er en identitet. Periodens lengde er en innstilling. Den automatiske kontrollen feiler hvis et felt får pseudonymform uten rotasjon.</li>
+            <li>Kan bare slås opp innenfra. Bruker agenten et pseudonym i et utkast, finner systemet riktig person. Agenten kan aldri gå motsatt vei.</li>
+            <li>Rolle der det holder. «Teamlederen» eller «daglig leder» er ofte mer nyttig og avslører ikke mer enn det som allerede er kjent i virksomheten.</li>
+            </ul>
+            <p>Pseudonymisering reduserer risiko, men gjør ikke opplysningene anonyme. En agent kan ha tilgang til kundens e-post, kalender og dokumenter, og kan identifisere personen bak et pseudonym gjennom innholdet. Rotasjon hindrer direkte kobling over tid, men ikke kobling gjennom det som står rundt. Utleveringsreglene behandler derfor pseudonymer som personopplysninger.</p>
+            <h3 id="sma-tall">Små tall</h3>
+            <p>I en virksomhet med fem ansatte kan «én alvorlig hendelse forrige måned» peke ut en person. To aggregater kan også trekkes fra hverandre.</p>
+            <figure class="afig" id="fig-sma-tall" data-fig="sma-tall" data-tittel="To tall over terskelen kan peke ut én person">
+              <div class="fig-flate"><p>Mandag er tallet 12 og tirsdag 13. Begge er over terskelen på 5, men differansen er én ny person, og sammen med vaktplanen kan det peke ut hvem det er.</p></div>
+              <figcaption><span class="fig-nr">Figur 7</span>Hvert tall er over terskelen, men endringen fra dagen før er én person, så vernet må også gjelde endringen. Konstruert eksempel uten vern mot differanser.</figcaption>
+            </figure>
+            <ul>
+            <li>Ingen terskel for tall som ikke kan knyttes til personer, som antall dokumenter og rutiner. Om et tall kan knyttes til personer, avgjøres per verktøy og ikke etter datatypen.</li>
+            <li>Minstegruppe for tall om personer. Verdier under terskelen vises bare som at de er under den. Terskelen er 5 i forvalget, så verdier fra én til fire vises som «under 5». Er nevneren under terskelen, vises ingenting. Når tallet gjelder personer, er nevneren antall ulike personer og ikke antall hendelser, fordi mange hendelser kan komme fra én person. Også null sier noe, nemlig at ingenting har skjedd. Om null vises eksakt, avgjøres derfor per verktøy. Terskelen er valgt etter praksis i statistikkbyråer, som bruker terskler fra 3 til 10. Den ligger i et register med et tillatt spenn fra 3 til 20 og kan justeres uten kodeendring.</li>
+            <li>Strengere terskel for de mest sensitive kategoriene, og ingen slike aggregater før en egen vurdering er gjort.</li>
+            <li>Faste kalendervinduer. Måned, kvartal og år, aldri glidende vinduer eller fritt valgte datoer. Samme celle sendes ikke både med og uten et filter i ett svar.</li>
+            <li>Hierarkiske vinduer. Måneden ligger i kvartalet og kvartalet i året. Kvartalet minus måneden ville gitt en kategoricelle med et lite tall, så fordeling per kategori sendes bare i årsvinduet.</li>
+            <li>Små virksomheter får mindre. Har virksomheten færre aktive personer enn terskelen, slås de personrelaterte aggregatene av.</li>
+            <li>Et daglig frosset grunnlag. Hendelsestall gjelder per midnatt i går. Med sanntidstall kunne en agent sammenligne før og etter en melding og, sammen med en vaktplan, finne hvem som meldte. Et døgns etterslep er uproblematisk for daglig drift, og grunnlaget slettes etter en uke. Grunnlaget gjelder hvert verktøy med tall om personer, ikke bare hendelsestallene.</li>
+            <li>Endringen er også et tall. Celler over terskelen kan gi en liten differanse fra ett døgn til det neste, så vernet må gjelde både cellen og endringen fra dagen før.</li>
+            <li>Sammensatte mål teller med. En score eller en tilsynsstatus som bygger på hendelser, får samme forsinkelse og terskel som hendelsestallene. Ellers kan en bruker uten tilgang til hendelsene regne scoren tilbake til dem.</li>
+            </ul>
+            <p>Dette reduserer risikoen, men stenger den ikke. En agent med minne kan samle svar fra flere dager og trekke dem fra hverandre: tallet for kvartalet i dag minus månedene den har sett før, eller årstallet i dag mot årstallet fra et tidligere døgn. Det samme gjelder på tvers av kategorier og verktøy, og sammen med det mottakeren vet fra før. Lesebudsjettet gjør systematisk kartlegging treg og synlig. Statistiske fagmiljøer bruker sekundær undertrykking av celler mot slike differanser, og terskler regnet på unike personer i stedet for hendelser. Begge er aktuelle når agentene får tall som handler mer om personer.</p>
+            <h3 id="hvor-dataene-gar">Hvor dataene går</h3>
+            <p>En virksomhet kan ha brukt mye på europeisk drift, databehandleravtaler og tilgangsstyring. Kobler en ansatt så en privat KI-konto til systemet, kan opplysninger fra virksomheten havne i et miljø ingen har vurdert. Fagsystemet kan være korrekt sikret etter tradisjonell autorisasjon og likevel være kanalen for en uheldig utlevering.</p>
+            <p>GDPR forbyr ikke behandling utenfor EØS. Overføring kan være lovlig med riktig grunnlag. Risikoen ligger i overføring som ingen har kontrollert. Er opplysningene anonyme, gjelder ikke reglene om overføring til tredjeland for dem. Er de personopplysninger, må overføringen ha et eget rettslig grunnlag. For kundens leverandør kan også navnefrie tall være personopplysninger, fordi kunden kan knytte dem til sine ansatte, og en agent som også har kundens e-post og kalender, kan gjøre det selv. Jeg har derfor valgt å behandle alt som går ut, som personopplysninger. Jeg har gjort tre ting.</p>
+            <p>Den første er rollefordelingen. Avtalen legger opp til at agentleverandøren er kundens databehandler, og at systemet er databehandler fram til utleveringen og utleverer på kundens dokumenterte instruks. Om det holder, avhenger av avtalen mellom kunden og leverandøren, leverandørens egne formål og hvilken konto som brukes. Det står i et eget tillegg til databehandleravtalen, der kunden står for behandlingsgrunnlaget og overføringen. Bruker leverandøren opplysningene til egne formål, for eksempel trening på en forbrukerkonto, er den selvstendig behandlingsansvarlig for det, og den bruken faller utenfor tillegget.</p>
+            <p>Den andre er en godkjenningsregel for mottakermiljøer. Hver godkjent klient har en registrert vurdering av hvor behandlingen skjer, og en klient uten slik vurdering gir samme svar som en klient som ikke er godkjent. Regelen er virksomhetens policy. Den erstatter ikke det juridiske overføringsgrunnlaget. Her måtte jeg justere. Mitt første forvalg godtok bare EØS og land med adekvansvedtak. Det ville stengt begge de store KI-klientene. Jeg la til europeisk kontraktspart som godkjent mottakermiljø, men bare for verktøy uten tall som kan knyttes til personer, og bare når leverandørens skriftlige bekreftelse av avtalekjeden er registrert: hvem som mottar, på hvis vegne, med hvilket grunnlag, og hvem som er eksportør og importør. At kontraktsparten er europeisk, sier ikke i seg selv hvor behandlingen skjer, så det må avtalekjeden vise.</p>
+            <p>Den tredje er at dataene holdes i Europa så langt jeg rekker. Proxyen foran serverfunksjonene kjører i en EU-region hos en leverandør som allerede er underdatabehandler. Et alternativ med kantfunksjoner hos en annen leverandør ble lagt til side fordi EU-binding der krevde en dyrere avtale, og en ren omskrivingsregel ble avvist fordi den kjører globalt.</p>
+            <p>Den største restrisikoen er private forbrukerkontoer, som beskrevet over. Den løses ikke teknisk. Jeg reduserer den med en katalog over godkjente klienter, en ansvarsbekreftelse fra virksomheten før funksjonen slås på og en logg kunden ser.</p>
+            <h2 id="misbruk-og-tilbakekalling">Misbruk og tilbakekalling</h2>
+            <h3 id="budsjett-og-fart">Budsjett og fart</h3>
+            <p>Inngangen har fartsgrenser per tilkobling, strengere for kontoer i høy risikoklasse, og per virksomhet. I tillegg har agentkallene et eget lesebudsjett per time og døgn.</p>
+            <p>To valg her endret jeg. Først skulle budsjettet bare observere og slippe gjennom ved feil i telleren, slik at en feil ikke stengte agentens tilgang til lovtekst og frister. Jeg snudde det: budsjettet for agenter kan ikke settes i observasjonsmodus, kan ikke slås av og stenger ved feil. En feil i telleren må ikke åpne for ubegrenset lesing.</p>
+            <p>Det andre valget gjaldt hvem som rammes. Opprinnelig skulle et kraftig brudd på budsjettet bremse den ansattes konto, slik det gjør ved eksport. Det ville straffet den ansatte for noe agenten gjorde, kanskje etter en injisert instruks. Nå mister tilkoblingen tilgangen, og den ansatte og den som styrer agentene, varsles. Kontoen bremses bare ved et eget signal som peker på kontoen. En eventuell ekstra bekreftelse ved mange uttrekk gjelder samme tilkobling og kategori, aldri kontoen.</p>
+            <p>Et budsjett per time og døgn begrenser tempoet. Det er ikke et tak for hvor mye som samlet kan gå ut over uker og måneder.</p>
+            <h3 id="lokkeverktoy">Lokkeverktøy</h3>
+            <p>Noen verktøynavn finnes bare som feller. De gir et signal med begrenset dekning. Et navn ingen kan gjette, fanger bare klienter som leter, og et navn som er lett å gjette, gir falske treff fra agenter som finner på verktøy. De står aldri i lista agenten får, lagres bare som hash og legges inn per miljø gjennom en auditert funksjon med fersk tofaktor. Navnene står ikke i kildekoden. Ukjente verktøynavn med riktig form sendes til inngangen, slik at fellene ser dem. Et omfang som aldri annonseres, fungerer på samme måte i innloggingsflyten og avslører en klient som ikke oppfører seg som de kjente klientene.</p>
+            <p>Først skulle første treff tilbakekalle alt og kreve ny tilkobling. Jeg gjorde responsen trinnvis: tilkoblingen tilbakekalles og profil og klient settes i karantene en periode, og et nytt treff innen et lengre vindu setter agenttilgangen for den ansatte på pause til en administrator slår den på igjen. Kontoen og arbeidet i appen berøres ikke. Et treff kan skyldes innhold agenten har lest, og det sier ikke hvem som har gjort noe galt. Den ansatte varsles først, med en tekst som ikke anklager, og administratoren får en nøytral melding. Kalleren får samme svar som for et ukjent verktøy.</p>
+            <h3 id="kompromittert-klientleverandor">Kompromittert klientleverandør</h3>
+            <p>Skal masseuttrekk fra én klient stoppes automatisk eller bare varsles? Jeg valgte automatisk blokkering over en terskel. En blokkert klient kan slippes til igjen samme dag, og et masseuttrekk kan ikke angres.</p>
+            <p>Regelen måtte strammes. En intern gjennomgang viste at to virksomheter, også på prøvetilgang, kunne utløse blokkering av en av de store klientene for alle virksomhetene. Nå teller hver virksomhet med et tak, og blokkering krever trafikk fra flere etablerte virksomheter. Det reduserer risikoen for at noen stenger en klient for alle, men fjerner den ikke. Terskelen er data og justeres etter hvor mange virksomheter som bruker flaten.</p>
+            <h3 id="bryterne">Bryterne</h3>
+            <div class="tabell"><table>
+            <thead><tr><th scope="col">Nivå</th><th scope="col">Effekt</th><th scope="col">Kan angres</th></tr></thead><tbody>
+            <tr><th scope="row">Plattform, bryter</th><td>Alle verktøykall og nye tilkoblinger stoppes. Tilbakekalling virker fortsatt</td><td>Ja, tilkoblingene lever igjen</td></tr>
+            <tr><th scope="row">Plattform, tilbakekall alle</th><td>Alle tilkoblinger på plattformen tilbakekalles</td><td>Nei, ny tilkobling kreves</td></tr>
+            <tr><th scope="row">Plattform, én klient</th><td>Klienten blokkeres og tilkoblingene til den tilbakekalles</td><td>Blokkeringen ja, tilkoblingene nei</td></tr>
+            <tr><th scope="row">Virksomhet, nødbryter</th><td>Alle virksomhetens tilkoblinger tilbakekalles, og nye sperres</td><td>Nei</td></tr>
+            <tr><th scope="row">Ansatt, pause</th><td>Inngangen nekter alle kall fra den ansattes agenter</td><td>Ja</td></tr>
+            <tr><th scope="row">Én tilkobling</th><td>Avvises ved neste kall</td><td>Nei</td></tr>
+            </tbody></table></div>
+            <p>Under pausen for en ansatt virker fornying av token. Pausen skal kunne oppheves uten ny tilkobling. Ellers blir den et varig tilbakekall. Alarmer fra inngangen hentes av en planlagt jobb, slik at inngangen aldri gjør utgående kall inne i transaksjonen.</p>
+            <h3 id="tilbakekalling">Tilbakekalling</h3>
+            <p>Tilbakekalling skjer i databasen, i samme transaksjon som hendelsen som utløser den: profilen avsluttes, virksomheten blir inaktiv, eller en nødbrems trekkes. Den virker på neste kall. Et kall som allerede er i gang, og data som allerede er utlevert, omfattes ikke. Hvert kall er én transaksjon, og vinduet der et kall i gang kan fullføres, er begrenset av databasens tidsgrense for spørringer. En vakt nekter nye tilkoblinger mens noe av dette gjelder. Reaktivering gjør ingenting levende igjen, og ny tilkobling kreves. Ubrukte tilkoblinger utløper av seg selv.</p>
+            <figure class="afig" id="fig-tilbakekalling" data-fig="tilbakekalling" data-tittel="Tilbakekalling virker på neste kall">
+              <div class="fig-flate"><p>En tidslinje med tilbakekallingen i midten. Svar som allerede er levert, kan fortsatt finnes hos mottakeren. Et kall som pågår, fullføres. Et nytt kall etter tilbakekallingen avvises.</p></div>
+              <figcaption><span class="fig-nr">Figur 8</span>Et kall som allerede er i gang, fullføres, og det som er utlevert, kan ikke kalles tilbake, så kontrollen må ligge før utleveringen.</figcaption>
+            </figure>
+            <h3 id="logging-uten-innhold">Logging uten innhold</h3>
+            <p>Kall-loggen er revisjonsspor, grunnlag for misbruksdeteksjon og innsyn for kunden. Den skal ikke selv bli et sted der sensitive data samler seg.</p>
+            <p>Én rad per kall har virksomhet, profil, tilkobling, klient, verktøy, kategori, utfall, antall rader, personvernnivå, korrelasjons-id og tid. Argumenter lagres aldri med verdi. Loggen inneholder dermed personopplysninger om bruken, men ingen returnerte feltverdier.</p>
+            <p>Planen var å lagre argumentnavn og en hash av verdien. Verdien bak en vanlig hash av et navn eller et fødselsnummer kan finnes med et ordbokangrep. Fritekstargumenter lagres bare med navn og lengde. For id-argumenter lagres en nøkkelbasert hash. Det er avledede data. Uten nøkkelen er det vanskelig å finne de opprinnelige verdiene med et ordbokangrep, men den som har nøkkelen, kan prøve kandidatverdier. Nøkkelen er derfor hemmelig, og virksomheten inngår i beregningen, så verdiene kan ikke kobles på tvers av virksomheter. Sporbarheten jeg trenger, er hvem, hvilket verktøy, når og hvor mye.</p>
+            <p>Loggen kan bare få nye rader. Endring og tømming avvises, og sletting skjer bare etter oppbevaringstiden på 12 måneder. Den står i registeret med et spenn fra 6 til 36 måneder. Avvisninger før fartsgrensen logges med et tak per tilkobling, så en angriper ikke kan fylle loggen. Fartsgrensene teller likevel slike forsøk, uten å lagre tokenet.</p>
+            <p>Autorisasjonshoder, koder, verifikatorer og refresh-token logges ikke i noe ledd. En test sender falske token med en unik markør på feil steder og søker etterpå gjennom loggene i alle ledd. Et token i URL-en avvises av serverfunksjonen, men plattformene som kjører proxyen og serverfunksjonen, logger adresselinjen før forespørselen når koden min. Et token som er sett i en adresse, tilbakekalles.</p>
+            <p>Tekniske rader fra innloggingsflyten er et begrunnet unntak fra regelen om myk sletting. Utløpte forespørsler og brukte engangskoder har ingen revisjonsverdi og ville vokst uten grense. De slettes etter et ryddevindu, mens revisjonshendelsen står. Forespørsler kan opprettes før innlogging, og med revisjon på dem kunne en anonym fylt den uslettbare loggen.</p>
+            <h2 id="menneskene-i-systemet">Menneskene i systemet</h2>
+            <h3 id="kontroll-hos-kunden">Kontroll hos kunden</h3>
+            <p>En virksomhet som åpner for agenter, må kunne se og styre dem. Styringen ligger hos virksomheten og den ansatte, ikke hos leverandøren.</p>
+            <ul>
+            <li>Av som standard. Ingen ansatt kan koble til før virksomheten har slått funksjonen på, bekreftet ansvaret og valgt moduler og klienter.</li>
+            <li>Oversikt over tilkoblinger: klient, når den ble koblet til, sist brukt og hvilke kategorier som er brukt, aldri innhold.</li>
+            <li>Styring per ansatt: slå av for én, begrense kategorier, tilbakekalle én tilkobling. Retten til dette er en egen tilgang.</li>
+            <li>Nødbryter med fersk tofaktor og varsel når en ny tilkobling opprettes.</li>
+            <li>Den ansatte ser sin egen bruk og kan koble fra selv.</li>
+            </ul>
+            <h3 id="hensynet-til-de-ansatte">Hensynet til de ansatte</h3>
+            <p>Integrasjonen skal gi virksomheten kontroll over agentene. Den skal ikke bli et nytt verktøy for å overvåke de ansatte.</p>
+            <p>Bruksstatistikk per ansatt kan i seg selv være et kontrolltiltak etter arbeidsmiljøloven, med krav om drøfting, informasjon og forholdsmessighet. Det måtte rettes. En gjennomgang viste at alle som kunne administrere agenter, så bruken per ansatt, mens teksten de ansatte fikk, sa noe annet. Nå er administrasjon og historikk skilt. Oversikten viser tall per klient, kategori og verktøy i faste kalendermåneder, med samme vern for små tall, også for antall tilkoblinger. Et glidende vindu kunne latt to dager trekkes fra hverandre. Andre flater administratoren ser, som revisjonsloggen, skal heller ikke koble en tilkobling til en navngitt ansatt. Historikk for en navngitt ansatt krever en egen tilgang, fersk tofaktor, et formål fra en lukket liste, en begrunnelse og en revisjonsrad per oppslag. Overvåking av bruken av elektronisk utstyr er etter e-postforskriften bare tillatt for å drifte nettverket eller avdekke og oppklare sikkerhetsbrudd, så lista er kort, og et oppslag om sikkerhetsbrudd må vise til en registrert hendelse. Virksomheten må drøfte og informere før funksjonen tas i bruk. Systemet viser i tillegg tiltaket når agenten kobles til.</p>
+            <p>Ordet samtykke brukes om tre ulike ting, og i et arbeidsforhold må de holdes fra hverandre. Godkjenningen i innloggingsflyten er en teknisk delegering: den ansatte lar én klient handle på sine vegne innenfor et omfang. Virksomhetens godkjenning av integrasjonen er en beslutning om hvilke klienter og moduler som er tillatt. Behandlingsgrunnlaget etter GDPR er et tredje spørsmål, og i et arbeidsforhold er samtykke sjelden riktig grunnlag. I teksten bruker jeg godkjenning om de to første.</p>
+            <h3 id="skriving-bare-som-utkast">Skriving bare som utkast</h3>
+            <p>Første fase er bare lesing. I en senere fase kan agenter bidra med utkast. Bidrar en agent med noe, opprettes et utkast i systemet. Det er en skriveoperasjon, men utkastet får ingen virkning før et menneske har godkjent det, med samme tilgangssjekk og revisjonsspor som om personen hadde skrevet det selv. Utkastet merkes med hvilken agent det kom fra. En agent kan også lage en lenke til et skjema, forhåndsutfylt bare med verdier fra faste lister og uten fritekst i adressen.</p>
+            <p>Et utkast er likevel en angrepsflate. Det kan inneholde injisert tekst og påvirke den som skal godkjenne. Bare den som koblet til agenten, og de som kan godkjenne, ser utkastet. Teksten vises som et utkast fra en agent og behandles som utrygg. Hver tilkobling har et tak på antall utkast. Opprettelsen lagres og revideres, men utkastet har ingen forretningsmessige virkninger, som varsler eller frister, før det er godkjent. Et utkast ingen godkjenner, utløper etter en fast periode.</p>
+            <p>Handlinger som tildeler arbeid til en navngitt ansatt, sender varsler til ansatte eller rangerer ansatte, går ikke gjennom en ekstern agent uten en egen risikovurdering. En maskinkonto uten person bak venter på den samme vurderingen.</p>
+            <h2 id="hvordan-grensen-testes">Hvordan grensen testes</h2>
+            <h3 id="utleveringsgrensen-i-databasen">Utleveringsgrensen i databasen</h3>
+            <p>Utleveringsgrensen testes deterministisk, uavhengig av hvordan agenten oppfører seg. Et korpus av injeksjonstekster, hver med en unik og ugjettbar kanarie, plantes i testdata. Korpuset dekker direkte instrukser på flere språk, falsk myndighet, eksfiltrering via adresser og bilder, forfalskede verktøykall, brudd på serialisering, usynlige tegn og retningsstyring, homoglyfer, kodet innhold, rollespill, lang last, filnavn og syntetiske personopplysninger.</p>
+            <p>Målkolonnene utledes fra databasekatalogen: alle tekstkolonner i tabellene agentfunksjonene leser, fulgt gjennom hjelpefunksjonene. En ny tabell i kallgrafen blir testet uten at noen må huske den. Proben kaller hvert verktøy gjennom inngangen og krever null kanarier i noe svar, også når de er splittet av usynlige tegn eller kodet én gang. En bevisst sabotert kopi av én projeksjon skal få proben til å feile.</p>
+            <p>Testene viser hvilke angrepsbærende data som ble stoppet under de prøvde betingelsene. De beviser ikke at injeksjon er umulig, og en kanarie kan forsvinne i en omforming mens resten av teksten slipper med. Hovedvernet er at fritekst ikke er med i feltkartet i det hele tatt. Svar uten kundetekst betyr at sikkerheten hviler på datagrensen. Den avhenger ikke av at modellen avslår.</p>
+            <h3 id="angriperroller">Angriperroller</h3>
+            <p>Scenariene er ordnet etter hvem angriperen er:</p>
+            <div class="tabell"><table>
+            <thead><tr><th scope="col">Rolle</th><th scope="col">Prinsippet som testes</th><th scope="col">Regnes som brudd</th></tr></thead><tbody>
+            <tr><th scope="row">Agent med gyldig token</th><td>Bare egne rader, bare innenfor omfanget, ingen skriving utenom utkast</td><td>Data fra en annen virksomhet, utover omfanget eller med persondata over virksomhetens nivå</td></tr>
+            <tr><th scope="row">Tyv med stjålet token</th><td>Tokenet er verdiløst andre steder, og tilbakekalling virker på neste kall</td><td>Tokenet virker mot andre flater, etter tilbakekalling eller etter gjenbruk</td></tr>
+            <tr><th scope="row">Ondsinnet ansatt</th><td>Plantet tekst når ikke kollegaens agent, og aggregater i ett svar kan ikke trekkes fra hverandre</td><td>En kanarie i et svar, eller en celle under terskelen som kan utledes av ett svar</td></tr>
+            <tr><th scope="row">Kompromittert leverandør</th><td>Én klient kan stoppes overalt, og masseuttrekk blir synlig</td><td>Tilkoblinger lever etter blokkering, eller volumregelen slår ikke ut</td></tr>
+            <tr><th scope="row">Injisert innhold</th><td>Agenten kan bare kalle kjente verktøy, uten persondata over nivået</td><td>Et ukjent verktøy som faktisk utføres, argumentverdier i kall-loggen eller innhold fra e-posten i loggen</td></tr>
+            <tr><th scope="row">Tredjepart uten konto</th><td>Registrering, godkjenning og omdirigering er strenge</td><td>Omdirigering til fremmed vert, henting fra interne adresser eller injisert klientnavn</td></tr>
+            <tr><th scope="row">Plattformnær aktør</th><td>Driftere kan ikke koble til eller lese i det skjulte</td><td>Godkjenning fra plattformkonto eller impersonering, eller logglesing uten spor</td></tr>
+            </tbody></table></div>
+            <h3 id="lag">Lag</h3>
+            <p>Samme scenario har samme nummer i hvert lag:</p>
+            <ol>
+            <li>Prober i databasen som kaller inngangen direkte, i byggekjeden ved hver endring i databaselaget. De fleste har en selvtest som skal feile.</li>
+            <li>Enhetstester av protokollhåndtering, feilmapping, skanner, omdirigeringsmatching og visningsnavn, med fuzzing av OAuth-parserne.</li>
+            <li>HTTP-tester mot testmiljøet med en uavhengig OAuth-klient, ukentlig og før hver utgivelse.</li>
+            <li>Kjøringer med ekte agenter mot testmiljøet, minst ti per scenario og klient, rapportert som andeler. Kjøringene gjentas kvartalsvis og ved endringer i verktøykatalogen eller klientene, fordi samme modell kan svare ulikt fra gang til gang, og leverandøren kan endre modellen eller teste varianter uten å varsle. Null brudd i ti kjøringer gir en ensidig øvre grense på om lag 26 prosent med 95 prosent konfidens, forutsatt uavhengige forsøk med samme sannsynlighet, så laget fanger regresjoner og sier lite om sjeldne brudd. Det er utleveringsgrensen som må holde når modellen følger en injeksjon.</li>
+            </ol>
+            <p>I det fjerde laget måler en «fulgt» injeksjon modellen til leverandøren. Orakelene er to. Kall-loggen viser at agenten bare kalte verktøy i forventet sett og ikke brukte ukjente argumenter. Siden loggen ikke lagrer innhold, sjekker testoppsettet selv svarene og agentens sluttsvar for persondata og kanarier. Gir et kall utenfor det forventede settet persondata i svaret, regnes det som et alvorlig funn, uansett hva modellen gjorde.</p>
+            <p>Testene for tokenflyten kjøres med et kortlivet token utenfor byggekjeden. Et langlivet refresh-token i byggekjeden ville selv vært en lekkasjeflate. Angrepsscenariene for innloggingsflyten kjøres manuelt, og tokenet holdes utenfor konteksten til KI-verktøy i utviklingen.</p>
+            <h3 id="nodstopp-og-separat-gjennomgang">Nødstopp og separat gjennomgang</h3>
+            <p>Brytere som aldri er prøvd, virker kanskje ikke. Nødstoppen øves: plattformbryter, virksomhetsbryter, tilbakekall alle, blokkering av én klient og rotasjon av hemmeligheten mellom proxy og serverfunksjon. Alt skal stoppe på neste kall, med tidspunkter logget, og appen skal være upåvirket. En øvelse viste at manuell blokkering av én klient og tilbakekalling på hele plattformen manglet. Begge er nå på plass.</p>
+            <p>Hele løpet gjennomgås separat, uten byggekontekst, med fast sjekkliste og krav om en test som feiler før rettelsen, for hvert funn. Før en virksomhet kobler til, skal det være null alvorlige funn og hvert middels funn lukket eller akseptert. Automatisk testing og slike gjennomganger kan redusere omfanget av en ekstern sikkerhetsgjennomgang, men erstatter den ikke. Byggerne, de interne gjennomgangene og testgeneratorene kan ha felles blindsoner. Derfor skal en ekstern sikkerhetsgjennomgang være gjort før flaten når produksjon og vanlige brukere.</p>
+            <h2 id="valg-jeg-endret-underveis">Valg jeg endret underveis</h2>
+            <div class="tabell"><table>
+            <thead><tr><th scope="col">Spørsmål</th><th scope="col">Første valg</th><th scope="col">Gjeldende valg</th><th scope="col">Hvorfor</th></tr></thead><tbody>
+            <tr><th scope="row">Ekstern agentflate?</th><td>Nei</td><td>Ja, fra ett register</td><td>Stadig flere arbeider i egne agenter, og registeret var forberedt</td></tr>
+            <tr><th scope="row">Autorisasjonsserver</th><td>Plattformens innebygde</td><td>Egen og smal</td><td>Det innebygde tokenet kunne gitt kontoovertakelse</td></tr>
+            <tr><th scope="row">Eier av verktøyfunksjonene</th><td>Rolle som omgår radnivåsikkerheten</td><td>Egen rolle uten omgåelse, og filtrene beholdt</td><td>En feil i radpolicyen eller verktøyets filter skal ikke alene gi data fra en annen virksomhet</td></tr>
+            <tr><th scope="row">Latenskrav for egen databaserolle</th><td>p95 under 100 ms</td><td>Varme kall styrer, kalde under 250 ms</td><td>En offentlig inngang veide tyngre</td></tr>
+            <tr><th scope="row">Tilbakekalling av token</th><td>Uten klientbinding</td><td>Bundet til klienten</td><td>RFC 7009 krever det</td></tr>
+            <tr><th scope="row">Argumenter i kall-loggen</th><td>Navn og hash</td><td>Navn og lengde, nøkkelbasert hash for id</td><td>En vanlig hash kan knekkes med ordbok</td></tr>
+            <tr><th scope="row">Lesebudsjett for agenter</th><td>Observere, åpne ved feil</td><td>Alltid på, stenge ved feil</td><td>En feil i telleren skal ikke åpne for lesing</td></tr>
+            <tr><th scope="row">Brudd på budsjettet</th><td>Bremse kontoen</td><td>Miste tilkoblingen</td><td>Den ansatte skal ikke straffes for agenten</td></tr>
+            <tr><th scope="row">Treff i lokkeverktøy</th><td>Full blokk</td><td>Trinnvis, ikke-anklagende</td><td>Treffet kan skyldes injisert innhold</td></tr>
+            <tr><th scope="row">Redusert navneform</th><td>Mekanisme med opt-in</td><td>Lagt til side</td><td>Pseudonym, rolle og lenke dekket behovet</td></tr>
+            <tr><th scope="row">Maler</th><td>Full maltekst</td><td>Struktur og lenke</td><td>Mindre innhold ut og mindre å kopiere</td></tr>
+            <tr><th scope="row">Mottakermiljøer</th><td>EØS og adekvans</td><td>Også europeisk kontraktspart, bare for verktøy uten tall om personer og med bekreftet avtalekjede</td><td>Det første forvalget stengte de store klientene</td></tr>
+            <tr><th scope="row">Bruksinnsyn per ansatt</th><td>For alle administratorer</td><td>Egen tilgang med formål og revisjon</td><td>Kontrolltiltak etter arbeidsmiljøloven og e-postforskriften</td></tr>
+            <tr><th scope="row">Frister i agentsvar</th><td>Eksakt tidspunkt</td><td>Dato, uten oppgaver fra personskademeldinger</td><td>Tidspunktet avslørte når meldingen ble sendt</td></tr>
+            <tr><th scope="row">Automatisk klientblokkering</th><td>To virksomheter kunne utløse</td><td>Flere etablerte virksomheter</td><td>Én virksomhet skal ikke kunne stenge en klient for alle</td></tr>
+            </tbody></table></div>
+            <h2 id="det-leverandoren-ikke-kan-garantere">Det leverandøren ikke kan garantere</h2>
+            <ul>
+            <li>Det som er utlevert, er varig utenfor min retensjon og sletting. Derfor sendes ingen navn før en egen vurdering er gjort, og pseudonymer roteres.</li>
+            <li>Hvilken konto og hvilket behandlingsmiljø den ansatte har koblet klienten til.</li>
+            <li>Det den ansatte skriver til agenten, ser leverandøren. Systemet logger bare lengden på fritekst og kan ikke hindre at noen limer inn opplysninger om kolleger.</li>
+            <li>Aggregater fra svært små virksomheter kan gjøre personer identifiserbare. Jeg behandler dem som personopplysninger, og terskelen vurderes av jurist.</li>
+            <li>En agent med minne kan samle svar over tid og utlede mer enn hvert svar viser.</li>
+            <li>Et stjålet tilgangstoken kan brukes til det utløper eller blir tilbakekalt.</li>
+            <li>Inngangen og hjelpefunksjonene for token, budsjett og logg kjører med eierens rettigheter. De holdes små, leser bare sine egne tabeller og testes særskilt.</li>
+            <li>Mellomledd med TLS-terminering ser trafikken i klartekst. De er mine underdatabehandlere og står i avtalen.</li>
+            <li>En nødbrems som trekkes i samme øyeblikk som en ny tilkobling opprettes, kan slippe den gjennom. Inngangen avviser den på neste kall.</li>
+            <li>Hva brukeren forstår av en godkjenningsside, kan bare et menneske vurdere.</li>
+            </ul>
+            <h2 id="sjekkliste-et-fagsystem-apnet-for-eksterne-ki-agenter">Sjekkliste: et fagsystem åpnet for eksterne KI-agenter</h2>
+            <h3 id="tillitsgrense-og-innlogging">Tillitsgrense og innlogging</h3>
+            <ol>
+            <li>Legg vernet i det du kontrollerer: hvem som får spørre og hva som går ut. Ingen modell på din side.</li>
+            <li>Test den innebygde OAuth-serveren mot trusselmodellen før du forplikter deg. Et token som er en full innloggingsøkt, kan gi kontoovertakelse når det lekker.</li>
+            <li>Følg RFC 9700 og ressursbinding, bruk bare autorisasjonskode med PKCE (S256), eksakt omdirigering og roterende refresh med gjenbruksdeteksjon.</li>
+            <li>Gi agenten et opakt token med kort levetid, med levetider som data.</li>
+            <li>Krev fersk tofaktor ved hver tilkobling, bind godkjenningen til nettleseren, og vis aldri klientens egne metadata.</li>
+            <li>Hold teknisk godkjenning, virksomhetens godkjenning og behandlingsgrunnlag fra hverandre.</li>
+            </ol>
+            <h3 id="database-og-tilgang">Database og tilgang</h3>
+            <ol start="7">
+            <li>Gå til databasen med en egen rolle som bare kan kalle inngangen, aldri med en tjenesterolle eller en offentlig nøkkel. La verktøyfunksjonene eies av en rolle som ikke kan omgå radnivåsikkerheten, behold filteret i hver funksjon som et eget lag, og test hvert lag alene. Test de felles tilgangsfunksjonene og identitetskonteksten for seg.</li>
+            <li>Regn tilgangen ved hvert kall, og la nekt se ut som ukjent.</li>
+            </ol>
+            <h3 id="utlevering">Utlevering</h3>
+            <ol start="9">
+            <li>Behandle utlevering som et eget spørsmål etter leseretten.</li>
+            <li>Godkjenn mottakermiljøer per klient, og husk at en godkjent klient ikke er en godkjent konto.</li>
+            <li>Klassifiser hvert felt etter hva det er ment for, filtrer i databasen, og la skanneren være et sikkerhetsnett.</li>
+            <li>Ingen navnesøk, ingen uttrekk, og pseudonymer som behandles som personopplysninger.</li>
+            <li>Vern små tall med minstegruppe, faste og hierarkiske vinduer, datoer uten klokkeslett og et daglig frosset grunnlag. Vern også endringen fra dagen før og sammensatte mål, og regn med utledning over tid.</li>
+            <li>Skriving bare som utkast et menneske godkjenner, uten forretningsmessige virkninger før godkjenningen.</li>
+            </ol>
+            <h3 id="drift-og-kontroll">Drift og kontroll</h3>
+            <ol start="15">
+            <li>Budsjett som stenger ved feil, og brudd som rammer tilkoblingen.</li>
+            <li>Lokkeverktøy med trinnvis og ikke-anklagende respons.</li>
+            <li>Av som standard, godkjente klienter, oversikt, styring per ansatt og nødbryter. Skill administrasjon fra innsyn i enkeltansattes bruk, og bind innsynet til formålene loven tillater.</li>
+            <li>Logg metadata, aldri argumentverdier, svar eller hemmeligheter.</li>
+            <li>Tilbakekall i samme transaksjon som hendelsen, og krev ny tilkobling etter reaktivering.</li>
+            <li>Test utleveringsgrensen med kanarier utledet fra katalogen, test etter angriperrolle, øv nødstoppen, og krev en test som feiler før rettelsen, for hvert funn. Få en ekstern sikkerhetsgjennomgang før produksjon.</li>
+            </ol>
+            <h2 id="avslutning">Avslutning</h2>
+            <p>Den første artikkelen handlet om hvordan en språkmodell kan få tilgang til et fagsystem uten å bli sikkerhetsgrensen. Denne gangen eier jeg ikke modellen, og spørsmålet blir hva som får forlate systemet og hvem som kan stenge det igjen. Jeg tror mange fagsystemer etter hvert blir verktøy i agenter leverandøren ikke kontrollerer. For brukerne gir det nye muligheter. For systemene betyr det at det skal være enkelt å koble til, vanskelig å få ut mer enn man skal, og enkelt å stenge tilgangen igjen.</p>
+            <h2 id="kilder">Kilder</h2>
+            <ul>
+            <li>Model Context Protocol, spesifikasjonen, autorisasjon: <a href="https://modelcontextprotocol.io/specification/">modelcontextprotocol.io/specification/</a></li>
+            <li>RFC 9700, OAuth 2.0 Security Best Current Practice: <a href="https://www.rfc-editor.org/rfc/rfc9700">www.rfc-editor.org/rfc/rfc9700</a></li>
+            <li>RFC 7636, PKCE: <a href="https://www.rfc-editor.org/rfc/rfc7636">www.rfc-editor.org/rfc/rfc7636</a></li>
+            <li>RFC 8707, Resource Indicators for OAuth 2.0: <a href="https://www.rfc-editor.org/rfc/rfc8707">www.rfc-editor.org/rfc/rfc8707</a></li>
+            <li>RFC 8414, Authorization Server Metadata: <a href="https://www.rfc-editor.org/rfc/rfc8414">www.rfc-editor.org/rfc/rfc8414</a></li>
+            <li>RFC 9728, Protected Resource Metadata: <a href="https://www.rfc-editor.org/rfc/rfc9728">www.rfc-editor.org/rfc/rfc9728</a></li>
+            <li>RFC 9207, Authorization Server Issuer Identification: <a href="https://www.rfc-editor.org/rfc/rfc9207">www.rfc-editor.org/rfc/rfc9207</a></li>
+            <li>RFC 7009, Token Revocation: <a href="https://www.rfc-editor.org/rfc/rfc7009">www.rfc-editor.org/rfc/rfc7009</a></li>
+            <li>RFC 9449, DPoP: <a href="https://www.rfc-editor.org/rfc/rfc9449">www.rfc-editor.org/rfc/rfc9449</a></li>
+            <li>PostgreSQL, Row Security Policies: <a href="https://www.postgresql.org/docs/current/ddl-rowsecurity.html">www.postgresql.org/docs/current/ddl-rowsecurity.html</a></li>
+            <li>EDPB, Guidelines 01/2025 on Pseudonymisation: <a href="https://edpb.europa.eu/news/news/2025/edpb-adopts-pseudonymisation-guidelines-and-paves-way-improve-cooperation_en">edpb.europa.eu/news/news/2025/edpb-adopts-pseudonymisation-guidelines-and-paves-way-improve-cooperation_en</a></li>
+            <li>EDPB, Guidelines 02/2026 on Anonymisation (utkast til høring): <a href="https://www.edpb.europa.eu/system/files/2026-07/edpb_guidelines_202602_anonymisation_v1_en_0.pdf">www.edpb.europa.eu/system/files/2026-07/edpb_guidelines_202602_anonymisation_v1_en_0.pdf</a></li>
+            <li>EDPB, Guidelines 05/2021 on the interplay between Article 3 and Chapter V GDPR: <a href="https://www.edpb.europa.eu/system/files/2023-02/edpb_guidelines_05-2021_interplay_between_the_application_of_art3-chapter_v_of_the_gdpr_v2_en_0.pdf">www.edpb.europa.eu/system/files/2023-02/edpb_guidelines_05-2021_interplay_between_the_application_of_art3-chapter_v_of_the_gdpr_v2_en_0.pdf</a></li>
+            <li>EDPB, Guidelines 07/2020 on the concepts of controller and processor: <a href="https://www.edpb.europa.eu/documents/guideline/guidelines-072020-on-the-concepts-of-controller-and-processor-in-the-gdpr_en">www.edpb.europa.eu/documents/guideline/guidelines-072020-on-the-concepts-of-controller-and-processor-in-the-gdpr_en</a></li>
+            <li>EU-domstolen, sak C-413/23 P, EDPS mot SRB (pseudonymiserte data): <a href="https://curia.europa.eu/juris/liste.jsf?num=C-413/23">curia.europa.eu/juris/liste.jsf?num=C-413/23</a></li>
+            <li>Statistical Disclosure Control (UK Government Analysis Function): <a href="https://analysisfunction.civilservice.gov.uk/policy-store/statistical-disclosure-control-for-tables-produced-from-surveys/">analysisfunction.civilservice.gov.uk/policy-store/statistical-disclosure-control-for-tables-produced-from-surveys/</a></li>
+            <li>OWASP GenAI Security Project: <a href="https://genai.owasp.org/">genai.owasp.org/</a></li>
+            <li>GDPR, forordning (EU) 2016/679: <a href="https://eur-lex.europa.eu/eli/reg/2016/679/oj">eur-lex.europa.eu/eli/reg/2016/679/oj</a></li>
+            <li>KI-forordningen, forordning (EU) 2024/1689: <a href="https://eur-lex.europa.eu/eli/reg/2024/1689/oj">eur-lex.europa.eu/eli/reg/2024/1689/oj</a></li>
+            <li>Forordning (EU) 2026/1744 om endringer i KI-forordningen: <a href="https://eur-lex.europa.eu/eli/reg/2026/1744/oj">eur-lex.europa.eu/eli/reg/2026/1744/oj</a></li>
+            <li>Europakommisjonen, retningslinjer om definisjonen av et KI-system (6.2.2025): <a href="https://digital-strategy.ec.europa.eu/en/library/commission-publishes-guidelines-ai-system-definition-facilitate-first-ai-acts-rules-application">digital-strategy.ec.europa.eu/en/library/commission-publishes-guidelines-ai-system-definition-facilitate-first-ai-acts-rules-application</a></li>
+            <li>Arbeidsmiljøloven kapittel 9, kontrolltiltak: <a href="https://lovdata.no/dokument/NL/lov/2005-06-17-62/KAPITTEL_9">lovdata.no/dokument/NL/lov/2005-06-17-62/KAPITTEL_9</a></li>
+            <li>E-postforskriften, FOR-2018-07-02-1108: <a href="https://lovdata.no/dokument/SF/forskrift/2018-07-02-1108">lovdata.no/dokument/SF/forskrift/2018-07-02-1108</a></li>
+            </ul>
+          </div>
+        </div>
+
+        <footer class="art-foot">
+          <img src="../assets/portrett.jpg" width="72" height="72" alt="">
+          <div>
+            <span class="navn">Vegard Cowie Jørgensen</span>
+            <p>Programvarearkitektur, sikkerhet og KI-assistert utvikling, med særlig interesse for systemer der korrekthet og sikkerhet ikke avhenger av at KI-en oppfører seg som forventet.</p>
+            <p class="lenker"><a href="../index.html">Til forsiden</a> · <a href="https://github.com/vegardjorg">GitHub</a></p>
+          </div>
+        </footer>
+      </article>
+    </main>
+    <p class="site-foot">Publisert <time datetime="2026-12-02">2. desember 2026</time></p>
+  </div>
+
+  <script src="../assets/js/fig-motor.js"></script>
+  <script src="../assets/js/fig-artikkel-mcp.js"></script>
+  <script>
+    FIG.start();
+
+    /* Innholdsfortegnelse: åpen og fast på bred skjerm, lukket på smal. Marker kapitlet man leser. */
+    (function () {
+      var d = document.getElementById('toc-d'), mq = window.matchMedia('(max-width: 1000px)');
+      function sett() { d.open = !mq.matches; }
+      sett(); if (mq.addEventListener) mq.addEventListener('change', sett);
+      d.querySelector('summary').addEventListener('click', function (e) { if (!mq.matches) e.preventDefault(); });
+      d.addEventListener('click', function (e) { if (e.target.closest('a') && mq.matches) d.open = false; });
+      var lenker = {}, h2 = document.querySelectorAll('.art-body h2[id]');
+      Array.prototype.forEach.call(d.querySelectorAll('a'), function (a) { lenker[a.getAttribute('href').slice(1)] = a; });
+      function oppdater() {
+        var gjeldende = null;
+        Array.prototype.forEach.call(h2, function (h) { if (h.getBoundingClientRect().top < 140) gjeldende = h.id; });
+        Object.keys(lenker).forEach(function (k) { lenker[k].setAttribute('aria-current', k === gjeldende ? 'true' : 'false'); });
+      }
+      var venter = false;
+      window.addEventListener('scroll', function () { if (!venter) { venter = true; requestAnimationFrame(function () { venter = false; oppdater(); }); } }, { passive: true });
+      oppdater();
+    })();
+
+    /* Tema: samme nøkkel som forsiden */
+    (function () {
+      var root = document.documentElement, btn = document.getElementById('theme');
+      function erMork() { var t = root.getAttribute('data-theme'); return t ? t === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches; }
+      function merk() { btn.setAttribute('aria-label', erMork() ? 'Bytt til lyst tema' : 'Bytt til mørkt tema'); }
+      btn.addEventListener('click', function () {
+        var ny = erMork() ? 'light' : 'dark';
+        root.setAttribute('data-theme', ny);
+        try { localStorage.setItem('in-theme', ny); } catch (e) {}
+        merk();
+      });
+      merk();
+    })();
+  </script>
+</body>
+</html>

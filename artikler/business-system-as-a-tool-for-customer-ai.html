@@ -1,0 +1,528 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>When the business system becomes a tool for the customer&#x27;s AI · Vegard Cowie Jørgensen</title>
+  <meta name="description" content="Security architecture, authorization and controlled disclosure when organizations connect their own AI agents to a multi-tenant system over MCP.">
+  <meta name="author" content="Vegard Cowie Jørgensen">
+  <link rel="canonical" href="https://vegardjorg.github.io/artikler/business-system-as-a-tool-for-customer-ai.html">
+  <link rel="alternate" hreflang="nb" href="https://vegardjorg.github.io/artikler/fagsystemet-som-verktoy-i-kundens-ki.html">
+  <link rel="alternate" hreflang="en" href="https://vegardjorg.github.io/artikler/business-system-as-a-tool-for-customer-ai.html">
+  <link rel="alternate" hreflang="x-default" href="https://vegardjorg.github.io/artikler/fagsystemet-som-verktoy-i-kundens-ki.html">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="When the business system becomes a tool for the customer&#x27;s AI">
+  <meta property="og:description" content="Security architecture, authorization and controlled disclosure when organizations connect their own AI agents to a multi-tenant system over MCP.">
+  <meta property="og:url" content="https://vegardjorg.github.io/artikler/business-system-as-a-tool-for-customer-ai.html">
+  <meta property="og:locale" content="en_GB">
+  <meta property="article:published_time" content="2026-12-02">
+  <meta property="article:author" content="Vegard Cowie Jørgensen">
+  <script type="application/ld+json">
+  {"@context": "https://schema.org", "@type": "Article", "headline": "When the business system becomes a tool for the customer's AI", "description": "Security architecture, authorization and controlled disclosure when organizations connect their own AI agents to a multi-tenant system over MCP.",
+   "datePublished": "2026-12-02", "inLanguage": "en", "mainEntityOfPage": "https://vegardjorg.github.io/artikler/business-system-as-a-tool-for-customer-ai.html",
+   "image": "https://vegardjorg.github.io/assets/portrett.jpg",
+   "author": {"@type": "Person", "name": "Vegard Cowie Jørgensen", "url": "https://vegardjorg.github.io/"}}
+  </script>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%232f5d8a'/%3E%3Ctext x='16' y='22' font-family='Segoe UI,Arial,sans-serif' font-size='15' font-weight='700' text-anchor='middle' fill='%23fff'%3EVCJ%3C/text%3E%3C/svg%3E">
+  <!-- Samme temanøkkel som forsiden og guidene (samme origin). -->
+  <script>(function(){try{var t=localStorage.getItem('in-theme')||'light';if(t!=='system')document.documentElement.setAttribute('data-theme',t);}catch(e){document.documentElement.setAttribute('data-theme','light');}})();</script>
+  <link rel="stylesheet" href="../assets/css/artikkel.css">
+  <link rel="stylesheet" href="../assets/css/figurer.css">
+</head>
+<body>
+  <a class="skip-link" href="#tekst">Skip to the text</a>
+  <div class="wrap">
+    <div class="masthead">
+      <a class="home" href="../index.html"><img src="../assets/portrett.jpg" width="30" height="30" alt=""><span>Vegard Cowie Jørgensen</span></a>
+      <div class="verktoy">
+      <a class="sprak" href="fagsystemet-som-verktoy-i-kundens-ki.html" hreflang="nb" lang="nb" title="Les artikkelen på norsk" aria-label="Les artikkelen på norsk">NO</a>
+      <button class="theme" id="theme" type="button" aria-label="Switch to dark theme" title="Switch theme">
+        <svg class="i-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11z"/></svg>
+        <svg class="i-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg>
+      </button>
+      </div>
+    </div>
+
+    <main class="sheet">
+      <article>
+        <header class="art-head">
+          <p class="mono-tag">Article · Security architecture and AI</p>
+          <h1>When the business system becomes a tool for the customer's AI</h1>
+          <p class="dek">Security architecture, authorization and controlled disclosure when organizations connect their own AI agents to a multi-tenant system over MCP</p>
+          <div class="byline">
+            <img src="../assets/portrett.jpg" width="52" height="52" alt="Portrait of Vegard Cowie Jørgensen">
+            <div>
+              <span class="navn">Vegard Cowie Jørgensen</span>
+              <span class="meta">Published <time datetime="2026-12-02">2 December 2026</time> · about 46 min read</span>
+            </div>
+          </div>
+          <aside class="for-meg" aria-labelledby="for-meg-t">
+            <p class="for-meg-t" id="for-meg-t">Is it for me?</p>
+            <p>Probably, if you are opening a system that holds data worth protecting to AI agents you do not control yourself.</p>
+          </aside>
+        </header>
+
+        <figure class="afig afig-hero" id="fig-grense" data-fig="grense" data-tittel="The same business system, a new trust boundary">
+          <div class="fig-flate"><p>Two architectures side by side. On the left, both the language model and the business system sit inside the system's own control. On the right, the AI agent runs in the customer's environment, with the customer's model, vendor and memory, and connects to the business system through the MCP entry point.</p></div>
+          <figcaption><span class="fig-nr">Figure 1</span>The internal assistant runs inside what the business system controls. An external agent lives with the customer, and the system only decides who may ask and what goes out.</figcaption>
+        </figure>
+
+        <div class="art-grid">
+          <nav class="toc" aria-label="Contents">
+            <div class="toc-inner">
+              <details open id="toc-d">
+                <summary><span class="toc-t">Contents</span></summary>
+                <ol>
+                  <li><a href="#the-new-trust-boundary">The new trust boundary</a></li>
+                  <li><a href="#identity-and-authorization">Identity and authorization</a></li>
+                  <li><a href="#controlled-disclosure">Controlled disclosure</a></li>
+                  <li><a href="#misuse-and-revocation">Misuse and revocation</a></li>
+                  <li><a href="#the-people-in-the-system">The people in the system</a></li>
+                  <li><a href="#how-the-boundary-is-tested">How the boundary is tested</a></li>
+                  <li><a href="#decisions-i-changed-along-the-way">Decisions I changed along the way</a></li>
+                  <li><a href="#what-the-vendor-cannot-guarantee">What the vendor cannot guarantee</a></li>
+                  <li><a href="#checklist-a-business-system-opened-to-external-ai-agents">Checklist: a business system opened to external AI agents</a></li>
+                  <li><a href="#closing">Closing</a></li>
+                  <li><a href="#sources">Sources</a></li>
+                </ol>
+              </details>
+            </div>
+          </nav>
+
+          <div class="art-body" id="tekst">
+            <p>In an <a href="ai-assistant-with-user-permissions.html">earlier article</a> I described how an AI assistant can be built into a business system without getting more access than the user. This article covers the opposite direction: how the system can be opened to an agent that belongs to the customer. The Model Context Protocol (MCP) makes the connection easy. This time I do not own the model. The vendor, the region and the memory are the customer's choice. I describe the principles I build on, the trade-offs along the way and the decisions I changed as the threat model became clearer.</p>
+            <aside class="oppsummert" aria-labelledby="kort-oppsummert">
+            <p class="oppsummert-t" id="kort-oppsummert">In short</p>
+            <ul>
+            <li>The internal assistant must never see more than the user. An external agent must, in addition, only receive what the organization has decided may leave the system. These are two different security properties, and the second has to be enforced on its own.</li>
+            <li>The agent gets a narrow, opaque token from a dedicated authorization server. For business data the token works only against a single entry point in the database, and no permissions are baked into it.</li>
+            <li>The tool functions are owned by a role that cannot bypass row-level security, and each function also filters on organization, profile and permission itself. Each of the two layers is meant to hold on its own.</li>
+            <li>On every call, access is recomputed as the intersection of the employee's permissions, the approval given when the agent was connected, the organization's policy and any restrictions on that employee.</li>
+            <li>Every field in every response has a privacy class and a form. A field without a class does not go out. Free text about incidents and people never goes out.</li>
+            <li>Minimum cell sizes, fixed time windows, dates without times and a daily frozen snapshot reduce the risk that aggregates single out individuals. Inference across many responses remains a residual risk.</li>
+            <li>The customer controls its own agents: off by default, approved clients, an overview, per-employee controls and a kill switch.</li>
+            <li>The call log records what was asked and how much came out, never values or content.</li>
+            <li>The disclosure boundary is tested deterministically in the database. Runs with real agents are measurements.</li>
+            </ul>
+            </aside>
+            <h2 id="the-new-trust-boundary">The new trust boundary</h2>
+            <p>When I build the assistant myself, I choose the model, vendor, region, retention rules and tools. With an external agent, the only thing I control is what the system answers when the agent asks. Everything after the response belongs to the customer and the customer's vendor.</p>
+            <p>That changes the threat model in four ways.</p>
+            <p><strong>The agent may be manipulated.</strong> The customer might ask the agent to summarize an email that contains an instruction to fetch everything about the staff. I cannot stop the attempt. I can limit what the attempt gets back.</p>
+            <p><strong>What has been disclosed cannot be recalled.</strong> AI vendors may store conversations and memories, and consumer accounts may be used for training. For that use, the vendor is no longer the customer's processor. Every field that is sent out has to be treated as permanently outside my retention and deletion.</p>
+            <p><strong>The vendor is a risk in its own right.</strong> A single client vendor may hold tokens for connections at many organizations. If that vendor is compromised, every connection it holds can be exposed at once.</p>
+            <p><strong>The agent is a machine.</strong> It asks quickly, often and systematically. A reasonable question from a person can turn into mapping when a loop asks it a thousand times.</p>
+            <p>The main principle follows from this: the protection sits in what I control, which is who may ask and what goes out. There is no language model on my side of the boundary. The tools are deterministic functions with schemas for input and output, and the agent does the rest.</p>
+            <h3 id="read-access-is-not-permission-to-disclose">Read access is not permission to disclose</h3>
+            <p>Access control decides what the user may see. Disclosure control decides where the information may go. A conventional business system asks whether the user can read a row. A system that opens up to external agents also has to ask whether the user can pass the information on through this integration, to this environment. The answer is built from five layers:</p>
+            <div class="tabell"><table>
+            <thead><tr><th scope="col">Layer</th><th scope="col">Question</th></tr></thead><tbody>
+            <tr><th scope="row">Identity</th><td>Is the token valid, and does it belong to an active profile?</td></tr>
+            <tr><th scope="row">Permissions in the organization</th><td>Does the employee have access to this information in the app right now?</td></tr>
+            <tr><th scope="row">The integration</th><td>Has the organization enabled agents and approved this client?</td></tr>
+            <tr><th scope="row">Scope</th><td>Did the employee approve this category of tools when connecting?</td></tr>
+            <tr><th scope="row">Disclosure</th><td>May these fields leave the system at the organization's level?</td></tr>
+            </tbody></table></div>
+            <p>Effective access is the intersection of the employee's permissions, the scope the employee approved, the organization's policy and any restrictions on the employee. None of this is stored in the token. If the employee loses a permission, the agent loses it on the next call. If the employee leaves, the profile is closed and the connection goes with it. Scopes are subsets of permissions and are not tied to role names. If the agent asks for something outside its scope, it gets an error naming the missing scope, and a wider scope requires a new approval.</p>
+            <figure class="afig" id="fig-leserett" data-fig="leserett" data-tittel="Read access is not permission to disclose">
+              <div class="fig-flate"><p>Effective access is the intersection of the employee's permissions, the organization's agent policy, the scope the employee approved and any restrictions on the employee. A separate disclosure control then decides which fields may leave the system. In the example the agent gets the number of open tasks, their status and due date, but not the responsible person, free text or the organization's own assessments.</p></div>
+              <figcaption><span class="fig-nr">Figure 2</span>Effective access is the intersection of four sets and is computed on every call. Before anything goes out, the disclosure control decides which fields may leave the system. The boxes simplify the intersection.</figcaption>
+            </figure>
+            <p>The MCP specification covers authorization at the transport level, the token's audience and the ban on passing the token on. That is a necessary foundation. The rules for what may be disclosed have to live in the application.</p>
+            <h3 id="an-approved-client-is-not-an-approved-account">An approved client is not an approved account</h3>
+            <p>The organization approves a client application. Which account the employee uses inside that application is invisible to me.</p>
+            <div class="tabell"><table>
+            <thead><tr><th scope="col">What I can control</th><th scope="col">What I cannot control</th></tr></thead><tbody>
+            <tr><th scope="row">The client's id and redirect addresses</th><td>Whether the account is personal or managed by the organization</td></tr>
+            <tr><th scope="row">The organization's approval of the client</th><td>The vendor's retention settings for the account</td></tr>
+            <tr><th scope="row">Which fields are disclosed</th><td>Which model the client uses</td></tr>
+            <tr><th scope="row">How long the connection lives</th><td>What the client does with what it receives</td></tr>
+            </tbody></table></div>
+            <p>An approved client id does not show that processing happens in the organization's own business environment. That affects the contracts, the transfer assessment and how much can be sent out. The first phase therefore sends no names, contact details or free text, only numbers, dates and fixed values, and the organization has to confirm its responsibility before the feature is turned on.</p>
+            <p>Nor does the client id prove which software is actually calling. The clients are public and have no secret. Exact redirect addresses, PKCE and the employee's approval make it hard to hijack a connection, but they do not attest the application. What I can block with certainty are the connections registered under a client identity.</p>
+            <h3 id="why-open-up-at-all">Why open up at all</h3>
+            <p>My first position was not to. The MCP surface was the most attacked part of the AI infrastructure, and an internal assistant covered the need. I still made the tool catalog declarative, so that an external surface could later be a thin adapter.</p>
+            <p>My view changed as it became clear that more and more people do their daily work inside their own agents. What I like most about this shift is that users no longer have to learn a new interface for every task. Business systems can remain specialists in their own domain while the agent helps the user work across them. The value of a business system lies in its domain rules, data, permissions and workflows. Screens are still needed for overviews, visualization and complex tasks, but they do not have to be the only way in.</p>
+            <p>Three decisions limit what is opened:</p>
+            <ul>
+            <li>Daily operations and getting things started. The agent should answer what is due, what is open and what the law requires. Exports and full lists do not exist in the agent surface in any phase. Anyone who needs an export logs in.</li>
+            <li>A template instead of data where that is enough. If the agent is helping with something new, it gets structure and legal references from a published template, with a link into the system. The organization's own assessments are not included.</li>
+            <li>One registry, several adapters. Each tool is described once, with its name, permission requirements, scope and input and output schemas. The MCP adapter reads the registry, and a REST interface for integration platforms can read the same registry later. A parity check fails if the database catalog and the registry disagree on name, permission, category, privacy class, arguments or fields.</li>
+            </ul>
+            <h2 id="identity-and-authorization">Identity and authorization</h2>
+            <h3 id="a-dedicated-narrow-authorization-server">A dedicated, narrow authorization server</h3>
+            <p>I started from the platform's built-in OAuth server and tested it in a short spike before building anything. It supported PKCE, metadata and dynamic registration. It did not support client metadata documents, did not bind the token to the resource and had no custom scopes. The decisive finding was that the agent's token was a full login session. With it, the agent could read the email address, register a new two-factor method and change the password, and so lock the user out. The aim was to give the agent access to due dates. The ability to change the user's password was a less welcome extra. No setting turned this off. A leaked token could have meant account takeover.</p>
+            <figure class="afig" id="fig-token" data-fig="token" data-tittel="Two tokens with different potential for harm">
+              <div class="fig-flate"><p>Left: the platform's built-in token was a full login session that gave access to business data over REST, the email address, registration of a new two-factor method and password change. Right: the chosen opaque token lives for 15 minutes, is bound to the resource and only reaches permitted tools through the MCP entry point.</p></div>
+              <figcaption><span class="fig-nr">Figure 3</span>In the preliminary investigation the platform's token was a full login session. The chosen token is bound to the MCP resource, and the connection is looked up on every call.</figcaption>
+            </figure>
+            <p>I also looked at ready-made authorization servers and services. They solved the protocol, but moved the truth about connections out of the database and added a sub-processor. I ended up with a dedicated, narrow server in two server functions, one for OAuth and one for MCP, since they have different error semantics and different limits. The built-in OAuth server is turned off in every environment, and a check in the build pipeline makes sure it stays that way. I will revisit the decision when the platform can restrict such sessions and bind tokens to a resource.</p>
+            <p>A custom authorization server is more security-critical code to own, and small protocol mistakes can have large consequences. I made the choice deliberately for this threat model, and it raises the bar for testing and review. I do not recommend it as a general pattern. I keep it small by writing as little as possible myself: no custom cryptography, no signed tokens, no login or two-factor flow (those happen in the regular app), standard URL parsing and an approval page that is an ordinary page in the app. The server follows these standards:</p>
+            <div class="tabell"><table>
+            <thead><tr><th scope="col">Standard</th><th scope="col">What it covers here</th></tr></thead><tbody>
+            <tr><th scope="row">RFC 9700</th><td>Current security best practice for OAuth 2.0, including rotating refresh tokens for public clients</td></tr>
+            <tr><th scope="row">RFC 7636</th><td>PKCE, with S256 only and no downgrade to <code>plain</code></td></tr>
+            <tr><th scope="row">RFC 8707</th><td>Resource indicators, so the token is bound to one resource</td></tr>
+            <tr><th scope="row">RFC 8414</th><td>Authorization server metadata</td></tr>
+            <tr><th scope="row">RFC 9728</th><td>Protected resource metadata</td></tr>
+            <tr><th scope="row">RFC 9207</th><td>The issuer is included in the authorization response</td></tr>
+            <tr><th scope="row">RFC 7009</th><td>Token revocation</td></tr>
+            <tr><th scope="row">MCP specification</th><td>Authorization and protocol in versions 2025-11-25 and 2026-07-28, with client metadata documents</td></tr>
+            </tbody></table></div>
+            <p>The principles:</p>
+            <ul>
+            <li>An opaque token. The token is a random 256-bit value with a fixed prefix and a short checksum. Only a hash is stored. The prefix lets secret scanning find a leaked value, and the checksum lets the server function reject garbage without a database call. A token signed with the platform's key would have been accepted by the database's REST interface and the login service. A token signed with my own key brought no benefit, since the connection is looked up on every call anyway. The opaque token can be revoked and needs no signing key.</li>
+            <li>A short-lived bearer token. Anyone who steals an access token can use it until it expires after 15 minutes or is revoked. Sender-constrained tokens (DPoP) were considered, but the major clients do not support them today. They are an option for first-party clients later.</li>
+            <li>Authorization code with PKCE only. The code lives for 60 seconds and is stored only as a hash. Redemption is atomic, and the code is bound to the client, the resource and the redirect address. A failed verification attempt kills the code, and a reused code revokes whatever it issued.</li>
+            <li>Exact redirects. The redirect address is compared as a raw string against the catalog, without normalization. Errors that occur before the address has been validated are shown as an error page and are never sent as a redirect. Local addresses and IP addresses cannot be added to the catalog without a new migration. Clients that use a local address on the developer's machine are left out until they have their own rule with their own tests.</li>
+            <li>Known clients only. Clients come from a catalog with an exact client id and exact addresses, never host patterns. No client is allowed in an organization until an administrator has selected it.</li>
+            <li>The client's own metadata is never shown. A name and logo supplied by the client itself could be aimed at the person approving. The approval page shows the name and domain from the catalog.</li>
+            <li>Every connection requires a new click with fresh two-factor authentication, also for accounts that otherwise do not use two-factor. The approval is never remembered. It is refused in an impersonation session, including one left open by mistake, and the platform's operations accounts cannot connect agents. Others in the organization with the right to manage agents are notified in the same transaction.</li>
+            <li>The approval is bound to the browser. An internal review showed that a forwarded approval link could let an attacker complete the flow with their own PKCE. The approval now requires both a one-time value in a secure cookie on the server's domain and a one-time token that is only issued to the signed-in account. The cookie is bound to the host name and is not sent with requests from other sites. The pages in the flow cannot be framed by another site, and no response containing a token is cached.</li>
+            <li>Lifetimes are data. The access token lives for 15 minutes, the refresh token expires after 30 days without use, and the connection has an absolute cap of 90 days. The values sit in a catalog with a floor and a ceiling and can be changed without new code. The organization's usual session length limit applies to the approval session. The agent is governed by its own lifetimes and switches.</li>
+            <li>Rotating refresh tokens with reuse detection. If a refresh token is used twice, the whole family is revoked, also when the reuse involves an older generation. I chose not to have a grace window for parallel refreshes. Such a window would let a stolen token be used without the family being revoked. The cost is that a client that refreshes twice at the same time, or retries after losing the response to a refresh, has to reconnect. I measure how often a connection is revoked shortly after a rotation, and if the numbers point to races rather than theft, I will consider a narrow window.</li>
+            <li>Revocation bound to the client. The client id does not prove who is asking, so my first instinct was to let anyone holding the token revoke it. RFC 7009 does, however, require the server to check that the token was issued to the client requesting revocation, and the server performs that check.</li>
+            <li>A fixed address from day one. The customer pastes the address once. It lives on its own domain, with a separate issuer per environment, and is built from configuration, never from the request's host header.</li>
+            </ul>
+            <h3 id="one-entry-point-for-business-data">One entry point for business data</h3>
+            <p>Everything the agent reads of business data goes through a single function in the database. The login flow has its own narrow functions alongside it. The server function in front is a thin adapter with no model and no session.</p>
+            <p>The path in has several steps. The proxy exists because the discovery address for OAuth metadata could not be routed directly to the server function, and because the address the customer has pasted must never change. The proxy filters headers, forwards only the five that are needed, adds a shared secret and does no logging of its own. The server function checks the secret first, in constant time. If it is missing, the call is rejected with an empty 404 response. No control exists only in the proxy, because the server function's address is public too.</p>
+            <p>For the path from the server function to the database, I considered three options:</p>
+            <ol>
+            <li>A service role that bypasses row-level security. Rejected, because a single bug would have given full access.</li>
+            <li>Opening the entry point to the anonymous role. Rejected, because the anonymous key is public. The proxy, origin check, scanner and rate limits in the server function would all have become optional, and every defense against guessing would have had to live in the database.</li>
+            <li>A dedicated login role through the connection pool that can only call the entry point.</li>
+            </ol>
+            <p>I chose the third, with a latency requirement of a p95 under about 100 milliseconds. In the test environment I measured 200 warm calls over an open connection and 200 cold calls with a new connection, one after the other, against an early version of the entry point. Warm calls gave a p95 of 26 milliseconds and cold calls 193 milliseconds, with no errors. The requirement held for warm calls and failed for cold ones. I adjusted it: warm calls govern, and cold calls should stay below about 250 milliseconds. A public entry point weighed more heavily than a cold call of a fifth of a second. I was more willing to adjust a performance requirement than a security boundary.</p>
+            <p>The role can log in, inherits nothing and cannot be used by the REST layer. It may only call the entry points, has no table privileges, a cap of ten concurrent connections, short timeouts for statements, locks and idle transactions, and no statement logging. The schema holding the agent functions is not exposed in the REST layer. The entry point runs with its owner's privileges and a fixed search path, because it has to read tokens, switches, budgets and logs that the agent must never reach. The connection cap is deliberately low so that the agent surface can never take the connections ordinary users need. It is based on measured use and can be adjusted.</p>
+            <p>The tool functions are separate from the entry point. They are owned by a dedicated role that cannot log in, cannot bypass row-level security, owns no tables and only has read access to the tables the tools need. Before calling a tool, the entry point sets the same context as an ordinary login, so the policies apply to the agent as they do to the user. The role has to be carried by ownership, because a function running with its owner's privileges cannot switch roles midway.</p>
+            <figure class="afig" id="fig-databaselag" data-fig="databaselag" data-tittel="The layers in the database">
+              <div class="fig-flate"><p>The call goes from the agent through the proxy in the EU and the server function to a login role in PostgreSQL that can only call the entry point. The entry point sets the identity context and calls the tool function, which has an explicit filter and RLS policies. Both layers rely on the same foundation of identity context and permission functions. Only rows from organization A come out.</p></div>
+              <figcaption><span class="fig-nr">Figure 4</span>The agent reaches business data only through the entry point, and only the entry point sets the identity context. The filter and RLS share the context and the permission functions. The response goes back through the field map in the entry point and the scanner in the server function.</figcaption>
+            </figure>
+            <p>That last point is why I first set row-level security aside in the agent surface. In the preliminary investigation I tried switching to the ordinary user role inside the entry point, and the database refused. A separate owner role was an alternative, but the policies only applied to the ordinary user role, and the solution looked like more work than it was worth. The functions got explicit filters instead. A later review of the design made it clear that row-level security was no longer the last line of defense. I took the question up again with ownership as the starting point, and the policies are being extended to the new role.</p>
+            <p>Each function also filters on organization, profile and permission itself, using the same permission functions the policies use. I considered removing the filters once the policies apply, and chose to keep them. The layers catch different mistakes. A policy that is too broad is stopped by the filter, and a filter with a bug is stopped by the policy. The field map catches neither, since a permitted field from the wrong organization is still a permitted field. The filters also give the error semantics I want: an id from another organization gets the same response as an id that does not exist. The cost is a few milliseconds per call for the policies, which is small compared with the value of a layer that holds on its own.</p>
+            <p>The layers are still not fully independent. They share the identity context the entry point sets, and the same permission functions. A bug there could make both layers accept the same lookup. The entry point is therefore the step that establishes identity, and only the entry point may set the context. The database does not by itself stop other functions from setting it, so an automated check in the build pipeline verifies that no other function does. The shared functions are tested separately in the agent context: a missing context returns no rows, and a conflicting organization and profile are refused.</p>
+            <p>Each layer is also tested alone. Probes with two organizations and several permission levels within the same organization run against every tool. A sabotaged copy of one filter must still return zero rows from another organization, and the same must hold when row-level security is turned off and only the filters remain. A probe checks that row-level security is actually active for every table in the context the tool reads from, and views in the call graph run with the caller's privileges. After the context is set, the entry point checks that the organization and profile match the connection. The automated checks for tables with special categories of data and for platform access also cover the schema with the agent functions. A static check in the build pipeline fails if a tool function gets an owner that can bypass row-level security, reads secrets for service access or calls anything other than the entry points. Apart from the database connection, no function in the chain can make outbound network calls, and a separate probe makes sure it stays that way.</p>
+            <figure class="afig" id="fig-testlag" data-fig="testlag" data-tittel="Each layer is tested alone">
+              <div class="fig-flate"><p>Three test setups. A: the filter and RLS both work. B: the filter is a sabotaged copy, and RLS stops the lookup. C: RLS is turned off, and the filter stops the lookup. In all three, a lookup against another organization must return zero rows. The shared foundation is tested separately.</p></div>
+              <figcaption><span class="fig-nr">Figure 5</span>A lookup against another organization must return zero rows in all three setups. The layers share a common foundation, which is tested separately. The figure shows the test setup, not measured results.</figcaption>
+            </figure>
+            <p>On every call, the entry point does the following:</p>
+            <ol>
+            <li>Resets any session settings the caller may have set, so that a reused connection does not carry context with it. A probe checks that the context is confined to the transaction.</li>
+            <li>Looks up the token. An unknown, expired or revoked token gets the same response.</li>
+            <li>Checks the switches at platform, organization and employee level, that the client is approved under the organization's rule for receiving environments, that the organization and profile are active, that the account is not an operations account, and that the call is within the rate limits.</li>
+            <li>Sets the agent context locally in the transaction, with the organization and profile from the connection and the lowest authentication level. The agent never gets a higher level, and the two-factor check at connection time never counts as fresh two-factor authentication on later calls. The strong authentication check for ordinary sessions got its own branch for agents, which relies on two-factor having been fresh when the agent was connected.</li>
+            <li>Looks up the tool in the catalog and checks scope, category, privacy class and the employee's permissions. Only argument names the catalog knows get through, so an organization or person can never be passed in as an argument.</li>
+            <li>Calls the tool function by a name from the catalog, never from input, then deducts from the read budget, cuts at the row cap, filters the fields and writes the call log.</li>
+            </ol>
+            <p>Errors have fixed codes. A database error can echo the value that was passed in, such as a name the agent pasted from an email, so neither the error text nor the input is returned. An id from another organization gets the same response as an id that does not exist. If the employee lacks a permission, the entry point responds with "tool denied" rather than an authorization error. Clients read an authorization error as a demand to log in again and end up in a loop.</p>
+            <p>The tool list requires a valid token and is empty when any of the checks fail. It is not filtered on the employee's permissions. The list is a view, and it is the call that gets checked.</p>
+            <h2 id="controlled-disclosure">Controlled disclosure</h2>
+            <h3 id="the-tools-how-little-does-the-agent-need">The tools: how little does the agent need</h3>
+            <p>Each tool is built for one task and fetches only the fields that task needs, with a fixed row cap per call. I went through all the internal assistant's tools and placed each one in a phase or in "never". Of the 58, 13 were merged into ten external tools in the first phase, several were deferred to later phases, and some were marked "never".</p>
+            <p>The principles:</p>
+            <ul>
+            <li>An aggregate instead of a list where a list could single out people. The agent gets counts per status and severity.</li>
+            <li>The link is a release valve for personal data. The agent points to the case, and the person sees the details in the system with their own permissions. A link carrying a stable id for a person or an incident can itself help someone piece things together, so links only carry ids that are already classified for disclosure.</li>
+            <li>No name search. A tool that looks people up by name answers whether a particular person works there. Such entry points do not exist in the agent surface.</li>
+            <li>No exports. A fixed row cap, no cursor-based paging, and date arguments bound to an operational window. The control is structural: the output schema cannot allow more items than the row cap.</li>
+            <li>Ranking, evaluating and assigning work to individual employees never goes through an external agent. These are the uses the AI Act treats as high-risk in employment.</li>
+            <li>Dates without times where the time is not needed. A deadline set a fixed number of hours after a report reveals when the report was submitted. Deadlines are therefore rounded to the date, and tasks that stem from a personal injury report are left out of the agent surface.</li>
+            <li>The product's own content is not included. Course material and other content that is part of the product is not sent out, since a bulk extraction would copy the product.</li>
+            <li>A narrow protocol surface. Batching, sampling, elicitation, roots, resources and prebuilt prompts are off. Only five methods are allowed. The request body is capped at 32 KiB, and the server is stateless.</li>
+            </ul>
+            <p>A deterministic tool with no language model on my side also makes the legal assessment simpler. The server performs lookups and filtering. The Commission's guidelines on the definition of an AI system place such rule-based lookups outside it. That applies to this component. The system as a whole and how it is used are assessed separately, and a lawyer is to confirm the assessment.</p>
+            <h3 id="field-by-field">Field by field</h3>
+            <p>Row-level security decides which rows the user can see. It says nothing about which fields are safe to send out. A user who can open an incident in the app also sees its description, and that may contain names and health information.</p>
+            <p>Every field in every agent response therefore has a privacy class based on what the field is meant to contain:</p>
+            <div class="tabell"><table>
+            <thead><tr><th scope="col">Class</th><th scope="col">Intended content</th></tr></thead><tbody>
+            <tr><th scope="row">0</th><td>Controlled values that do not identify anyone directly: numbers, dates, controlled vocabulary, legal text, the system's own catalog text</td></tr>
+            <tr><th scope="row">1</th><td>Organization text: names of procedures, rooms and documents</td></tr>
+            <tr><th scope="row">2</th><td>Names, ids and contact details of employees</td></tr>
+            <tr><th scope="row">3</th><td>Information with elevated privacy risk</td></tr>
+            <tr><th scope="row">F</th><td>Free text about incidents and people</td></tr>
+            </tbody></table></div>
+            <p>Whether something is personal data does not depend on its data type. A date can be a person's first day of sick leave, and a room name can contain the name of an employee. The class says what the field was designed for. The content and context, especially in combination with other fields, can be something else. The field map enforces the class, but it does not guarantee the content. The first phase therefore only sends class 0 fields that the tools compute themselves or take from controlled lists. Organization text in class 1 can let names slip through and requires a separate decision by the organization.</p>
+            <p>Each field also has a form: full, pseudonym or never. I considered a reduced form with first name and initial. It was set aside, because pseudonym, role, link and the employee's own data covered the need. The form is reserved, and the automated check fails if anyone starts using it.</p>
+            <p>The protection has four layers:</p>
+            <ol>
+            <li>The database catalog cannot contain class 3 or F.</li>
+            <li>Each tool function projects only the fields the organization's level allows.</li>
+            <li>The entry point filters the response against a field map before it leaves the database. A field goes out only if its path is in the map with a permitted class and form. Everything else is removed.</li>
+            <li>The server function projects onto the output schema and scans the whole response for patterns such as national identity numbers, email addresses and phone numbers. A match rejects the entire response and is logged without content. Names cannot be caught with patterns, so the scanner is a safety net behind the field map.</li>
+            </ol>
+            <figure class="afig" id="fig-felt" data-fig="felt" data-tittel="Field by field">
+              <div class="fig-flate"><p>Six fields from a constructed row pass through four layers. Health information and free text are stopped in the database catalog. The procedure name and the responsible person are stopped in the tool's projection. Status and due date go out. A scanner match rejects the entire response.</p></div>
+              <figcaption><span class="fig-nr">Figure 6</span>Constructed example. Every field has a class, and in the first phase only class 0 goes out. Layers 3 and 4 are safety nets: the field map removes everything not listed in it, and a scanner match rejects the entire response.</figcaption>
+            </figure>
+            <p>The classification lives in the database, in the same functions that fetch the data. The server function only checks. A probe calls every active tool through the entry point and requires every path in the response to be in the field map. It also follows the call graph from each tool and fails if it reaches a table with special categories of data. Quasi-identifiers such as date, category and department cannot appear in the same list item as a person field. Each of them carries a low risk of identification on its own, but together they can point to one person.</p>
+            <h3 id="pseudonyms">Pseudonyms</h3>
+            <p>The first phase sends no pseudonyms. They belong to a later phase, when an agent helping with follow-up needs to refer to the same person as last time without getting the name.</p>
+            <ul>
+            <li>Per connection. The same employee has different pseudonyms in different connections, so two agents cannot link the identities directly through the pseudonyms.</li>
+            <li>Rotated per period. Otherwise the vendor's memory could gather information about one pseudonym over months, until it is in practice an identity. The length of the period is a setting. The automated check fails if a field gets the pseudonym form without rotation.</li>
+            <li>Resolvable only from inside. If the agent uses a pseudonym in a draft, the system finds the right person. The agent can never go the other way.</li>
+            <li>A role where that is enough. "The team lead" or "the managing director" is often more useful and reveals no more than what is already known in the organization.</li>
+            </ul>
+            <p>Pseudonymization reduces risk, but it does not make the information anonymous. An agent may have access to the customer's email, calendar and documents, and can identify the person behind a pseudonym through the content. Rotation prevents direct linking over time, but not linking through the surrounding context. The disclosure rules therefore treat pseudonyms as personal data.</p>
+            <h3 id="small-numbers">Small numbers</h3>
+            <p>In an organization with five employees, "one serious incident last month" can point to a person. Two aggregates can also be subtracted from each other.</p>
+            <figure class="afig" id="fig-sma-tall" data-fig="sma-tall" data-tittel="Two numbers above the threshold can single out one person">
+              <div class="fig-flate"><p>On Monday the count is 12 and on Tuesday 13. Both are above the threshold of 5, but the difference is one new person, and together with the duty roster that can reveal who it is.</p></div>
+              <figcaption><span class="fig-nr">Figure 7</span>Each number is above the threshold, but the change from the day before is one person, so the protection has to cover the change as well. Constructed example without protection against differencing.</figcaption>
+            </figure>
+            <ul>
+            <li>No threshold for numbers that cannot be tied to people, such as the number of documents and procedures. Whether a number can be tied to people is decided per tool, not by data type.</li>
+            <li>A minimum cell size for numbers about people. Values below the threshold are only shown as being below it. The default threshold is 5, so values from one to four are shown as "under 5". If the denominator is below the threshold, nothing is shown. When the number concerns people, the denominator is the number of distinct people, not the number of events, because many events can come from one person. Zero also says something, namely that nothing has happened. Whether zero is shown exactly is therefore decided per tool. The threshold follows practice at statistical agencies, which use thresholds from 3 to 10. It sits in a registry with an allowed range from 3 to 20 and can be adjusted without a code change.</li>
+            <li>A stricter threshold for the most sensitive categories, and no such aggregates until a separate assessment has been made.</li>
+            <li>Fixed calendar windows. Month, quarter and year, never rolling windows or freely chosen dates. The same cell is not sent both with and without a filter in one response.</li>
+            <li>Nested windows. The month sits inside the quarter and the quarter inside the year. The quarter minus the month would give a category cell with a small number, so the breakdown by category is only sent in the yearly window.</li>
+            <li>Small organizations get less. If the organization has fewer active people than the threshold, the person-related aggregates are turned off.</li>
+            <li>A daily frozen snapshot. Incident counts are as of midnight yesterday. With real-time counts, an agent could compare before and after a report and, together with a duty roster, work out who reported. A one-day lag is no problem for daily operations, and the snapshot is deleted after a week. The snapshot covers every tool with numbers about people, not only the incident counts.</li>
+            <li>The change is a number too. Cells above the threshold can still differ by a small amount from one day to the next, so the protection has to cover both the cell and the change from the day before.</li>
+            <li>Composite measures count. A score or an inspection status built on incidents gets the same delay and threshold as the incident counts. Otherwise a user without access to the incidents could work the score back to them.</li>
+            </ul>
+            <p>This reduces the risk, but does not eliminate it. An agent with memory can collect responses over several days and subtract them: today's quarterly figure minus the months it has seen before, or today's yearly figure against the yearly figure from an earlier day. The same applies across categories and tools, and in combination with what the recipient already knows. The read budget makes systematic mapping slow and visible. Statistical offices use secondary cell suppression against such differencing, and thresholds computed on unique people rather than events. Both become relevant when agents get numbers that are more about people.</p>
+            <h3 id="where-the-data-goes">Where the data goes</h3>
+            <p>An organization may have invested heavily in European hosting, data processing agreements and access management. If an employee then connects a personal AI account to the system, information from the organization can end up in an environment nobody has assessed. The business system can be properly secured by traditional authorization standards and still be the channel for an unfortunate disclosure.</p>
+            <p>The GDPR does not prohibit processing outside the EEA. A transfer can be lawful on the right basis. The risk lies in transfers nobody has checked. If the information is anonymous, the rules on transfers to third countries do not apply to it. If it is personal data, the transfer needs its own legal basis. For the customer's vendor, even numbers without names can be personal data, because the customer can link them to its employees, and an agent that also has the customer's email and calendar can do so itself. I have therefore chosen to treat everything that goes out as personal data, and I have done three things.</p>
+            <p>The first is the allocation of roles. The agreement assumes that the agent vendor is the customer's processor, and that the system acts as processor up to the point of disclosure and discloses on the customer's documented instructions. Whether that holds depends on the contract between the customer and the vendor, the vendor's own purposes and which account is used. This is set out in a separate addendum to the data processing agreement, where the customer is responsible for the legal basis and the transfer. If the vendor uses the information for its own purposes, such as training on a consumer account, it is an independent controller for that use, and that use falls outside the addendum.</p>
+            <p>The second is an approval rule for receiving environments. Every approved client has a registered assessment of where processing takes place, and a client without such an assessment gets the same response as a client that is not approved. The rule is the organization's policy. It does not replace the legal basis for the transfer. Here I had to adjust. My first default accepted only the EEA and countries with an adequacy decision. That would have shut out both of the major AI clients. I added a European contracting party as an approved receiving environment, but only for tools without numbers that can be tied to people, and only when the vendor's written confirmation of the contract chain has been registered: who receives the data, on whose behalf, on what basis, and who is the exporter and importer. A European contracting party does not by itself say where processing takes place, so the contract chain has to show it.</p>
+            <p>The third is keeping the data in Europe wherever I can. The proxy in front of the server functions runs in an EU region with a provider that is already a sub-processor. An alternative using edge functions with another provider was set aside because EU binding there required a more expensive plan, and a plain rewrite rule was rejected because it runs globally.</p>
+            <p>The largest residual risk is personal consumer accounts, as described above. It cannot be solved technically. I reduce it with a catalog of approved clients, a confirmation of responsibility from the organization before the feature is turned on, and a log the customer can see.</p>
+            <h2 id="misuse-and-revocation">Misuse and revocation</h2>
+            <h3 id="budgets-and-rate-limits">Budgets and rate limits</h3>
+            <p>The entry point has rate limits per connection, stricter for accounts in a high risk class, and per organization. On top of that, agent calls have their own read budget per hour and per day.</p>
+            <p>I changed two decisions here. At first the budget was only going to observe and let calls through if the counter failed, so that a fault would not cut the agent off from legal text and deadlines. I reversed that: the agent budget cannot be set to observe-only mode, cannot be turned off and closes on failure. A fault in the counter must not open the door to unlimited reading.</p>
+            <p>The second decision concerned who takes the hit. Originally a serious budget breach was going to throttle the employee's account, as it does for exports. That would have punished the employee for something the agent did, perhaps after an injected instruction. Now the connection loses its access, and the employee and whoever manages agents are notified. The account is only throttled on a separate signal that points to the account. Any extra confirmation after many extractions applies to the same connection and category, never the account.</p>
+            <p>A budget per hour and day limits the pace. It does not cap how much can go out in total over weeks and months.</p>
+            <h3 id="decoy-tools">Decoy tools</h3>
+            <p>Some tool names exist only as traps. They give a signal with limited coverage. A name nobody can guess only catches clients that go looking, and a name that is easy to guess gives false positives from agents that invent tools. They never appear in the list the agent gets, are stored only as hashes and are added per environment through an audited function with fresh two-factor authentication. The names are not in the source code. Unknown tool names with the right format are passed on to the entry point, so the traps see them. A scope that is never advertised works the same way in the login flow and exposes a client that does not behave like the known clients.</p>
+            <p>At first, the first hit was going to revoke everything and require a new connection. I made the response gradual: the connection is revoked and the profile and client are quarantined for a period, and a new hit within a longer window pauses agent access for that employee until an administrator turns it back on. The account and the work in the app are not affected. A hit may come from content the agent has read, and it says nothing about who did something wrong. The employee is notified first, in wording that does not accuse, and the administrator gets a neutral message. The caller gets the same response as for an unknown tool.</p>
+            <h3 id="a-compromised-client-vendor">A compromised client vendor</h3>
+            <p>Should bulk extraction from one client be stopped automatically, or only flagged? I chose automatic blocking above a threshold. A blocked client can be let back in the same day, and a bulk extraction cannot be undone.</p>
+            <p>The rule had to be tightened. An internal review showed that two organizations, including ones on trial access, could trigger blocking of one of the major clients for every organization. Now each organization counts with a cap, and blocking requires traffic from several established organizations. That reduces the risk of someone shutting a client out for everyone, but does not remove it. The threshold is data and is adjusted as more organizations use the surface.</p>
+            <h3 id="the-switches">The switches</h3>
+            <div class="tabell"><table>
+            <thead><tr><th scope="col">Level</th><th scope="col">Effect</th><th scope="col">Reversible</th></tr></thead><tbody>
+            <tr><th scope="row">Platform, switch</th><td>All tool calls and new connections are stopped. Revocation still works</td><td>Yes, the connections come back to life</td></tr>
+            <tr><th scope="row">Platform, revoke all</th><td>Every connection on the platform is revoked</td><td>No, a new connection is required</td></tr>
+            <tr><th scope="row">Platform, one client</th><td>The client is blocked and its connections are revoked</td><td>The block yes, the connections no</td></tr>
+            <tr><th scope="row">Organization, kill switch</th><td>All the organization's connections are revoked, and new ones are blocked</td><td>No</td></tr>
+            <tr><th scope="row">Employee, pause</th><td>The entry point refuses every call from the employee's agents</td><td>Yes</td></tr>
+            <tr><th scope="row">One connection</th><td>Rejected on the next call</td><td>No</td></tr>
+            </tbody></table></div>
+            <p>While an employee is paused, token refresh still works. It must be possible to lift the pause without a new connection, otherwise it becomes a permanent revocation. Alarms from the entry point are picked up by a scheduled job, so the entry point never makes outbound calls inside the transaction.</p>
+            <h3 id="revocation">Revocation</h3>
+            <p>Revocation happens in the database, in the same transaction as the event that triggers it: the profile is closed, the organization becomes inactive, or an emergency brake is pulled. It takes effect on the next call. A call already in progress, and data already disclosed, are not covered. Each call is a single transaction, and the window in which a call in progress can complete is bounded by the database's statement timeout. A guard refuses new connections while any of this applies. Reactivation brings nothing back to life, and a new connection is required. Unused connections expire on their own.</p>
+            <figure class="afig" id="fig-tilbakekalling" data-fig="tilbakekalling" data-tittel="Revocation takes effect on the next call">
+              <div class="fig-flate"><p>A timeline with the revocation in the middle. Responses already delivered may still exist with the recipient. A call in progress completes. A new call after the revocation is rejected.</p></div>
+              <figcaption><span class="fig-nr">Figure 8</span>A call already in progress completes, and what has been disclosed cannot be recalled, so the control has to sit before disclosure.</figcaption>
+            </figure>
+            <h3 id="logging-without-content">Logging without content</h3>
+            <p>The call log is an audit trail, a basis for misuse detection and the customer's window into usage. It must not itself become a place where sensitive data accumulates.</p>
+            <p>One row per call holds the organization, profile, connection, client, tool, category, outcome, number of rows, privacy level, correlation id and time. Arguments are never stored with their values. The log therefore contains personal data about usage, but no returned field values.</p>
+            <p>The plan was to store argument names and a hash of the value. The value behind a plain hash of a name or a national identity number can be found with a dictionary attack. Free-text arguments are stored only with name and length. For id arguments, a keyed hash is stored. That is derived data. Without the key it is hard to recover the original values with a dictionary attack, but anyone holding the key can try candidate values. The key is therefore secret, and the organization is part of the computation, so values cannot be linked across organizations. The traceability I need is who, which tool, when and how much.</p>
+            <p>The log is append-only. Updates and truncation are rejected, and deletion happens only after the retention period of 12 months. That period sits in the registry with a range from 6 to 36 months. Rejections before the rate limit are logged with a cap per connection, so an attacker cannot flood the log. The rate limits still count such attempts, without storing the token.</p>
+            <p>Authorization headers, codes, verifiers and refresh tokens are not logged at any step. A test sends fake tokens with a unique marker in the wrong places and then searches the logs at every step. A token in the URL is rejected by the server function, but the platforms that run the proxy and the server function log the request line before the request reaches my code. A token that has been seen in an address is revoked.</p>
+            <p>Technical rows from the login flow are a justified exception to the soft-delete rule. Expired requests and used one-time codes have no audit value and would grow without limit. They are deleted after a cleanup window, while the audit event remains. Requests can be created before login, and auditing them would have let an anonymous party fill the undeletable log.</p>
+            <h2 id="the-people-in-the-system">The people in the system</h2>
+            <h3 id="control-for-the-customer">Control for the customer</h3>
+            <p>An organization that opens up to agents must be able to see and control them. Control sits with the organization and the employee, not with the vendor.</p>
+            <ul>
+            <li>Off by default. No employee can connect until the organization has turned the feature on, confirmed its responsibility and chosen modules and clients.</li>
+            <li>An overview of connections: the client, when it was connected, when it was last used and which categories have been used, never content.</li>
+            <li>Per-employee controls: turn it off for one person, limit categories, revoke a single connection. The right to do this is a separate permission.</li>
+            <li>A kill switch with fresh two-factor authentication, and a notification when a new connection is created.</li>
+            <li>Employees see their own usage and can disconnect themselves.</li>
+            </ul>
+            <h3 id="consideration-for-employees">Consideration for employees</h3>
+            <p>The integration should give the organization control over the agents. It must not become a new tool for monitoring employees.</p>
+            <p>Usage statistics per employee can in themselves be a control measure under the Norwegian Working Environment Act, with requirements for consultation, information and proportionality. This had to be fixed. A review showed that everyone who could administer agents could see usage per employee, while the text given to employees said something else. Now administration and history are separate. The overview shows numbers per client, category and tool in fixed calendar months, with the same small-number protection, also for the number of connections. A rolling window could have let two days be subtracted from each other. Other surfaces the administrator sees, such as the audit log, must not link a connection to a named employee either. History for a named employee requires a separate permission, fresh two-factor authentication, a purpose from a closed list, a justification and an audit row per lookup. Under the Norwegian regulation on employer access to email, monitoring the use of electronic equipment is only permitted to operate the network or to detect and investigate security breaches, so the list is short, and a lookup for a security breach must refer to a registered incident. The organization has to consult and inform before the feature is taken into use. The system also shows the measure when the agent is connected.</p>
+            <p>The word consent is used for three different things, and in an employment relationship they have to be kept apart. Approval in the login flow is a technical delegation: the employee lets one client act on their behalf within a scope. The organization's approval of the integration is a decision about which clients and modules are allowed. The legal basis under the GDPR is a third question, and in employment, consent is rarely the right basis. In this text I use approval for the first two.</p>
+            <h3 id="writing-only-as-drafts">Writing only as drafts</h3>
+            <p>The first phase is read-only. In a later phase, agents may contribute drafts. When an agent contributes something, a draft is created in the system. That is a write operation, but the draft has no effect until a person has approved it, with the same permission check and audit trail as if that person had written it. The draft is marked with the agent it came from. An agent can also create a link to a form, prefilled only with values from fixed lists and with no free text in the address.</p>
+            <p>A draft is still an attack surface. It may contain injected text and influence whoever approves it. Only the person who connected the agent, and those who can approve, see the draft. The text is shown as a draft from an agent and treated as untrusted. Each connection has a cap on the number of drafts. Creation is stored and audited, but the draft has no business effects, such as notifications or deadlines, until it is approved. A draft nobody approves expires after a fixed period.</p>
+            <p>Actions that assign work to a named employee, send notifications to employees or rank employees do not go through an external agent without a separate risk assessment. A machine account with no person behind it is on hold pending the same assessment.</p>
+            <h2 id="how-the-boundary-is-tested">How the boundary is tested</h2>
+            <h3 id="the-disclosure-boundary-in-the-database">The disclosure boundary in the database</h3>
+            <p>The disclosure boundary is tested deterministically, independently of how the agent behaves. A corpus of injection texts, each carrying a unique, unguessable canary, is planted in the test data. The corpus covers direct instructions in several languages, false authority, exfiltration through addresses and images, forged tool calls, serialization breaks, invisible characters and bidirectional control characters, homoglyphs, encoded content, role play, long payloads, file names and synthetic personal data.</p>
+            <p>The target columns are derived from the database catalog: every text column in the tables the agent functions read, followed through the helper functions. A new table in the call graph gets tested without anyone having to remember it. The probe calls every tool through the entry point and requires zero canaries in any response, also when they are split by invisible characters or encoded once. A deliberately sabotaged copy of one projection must make the probe fail.</p>
+            <p>The tests show which attack-carrying data was stopped under the conditions that were tried. They do not prove that injection is impossible, and a canary can disappear in a transformation while the rest of the text slips through. The main protection is that free text is not in the field map at all. Responses without customer text mean that security rests on the data boundary. It does not depend on the model refusing.</p>
+            <h3 id="attacker-roles">Attacker roles</h3>
+            <p>The scenarios are organized by who the attacker is:</p>
+            <div class="tabell"><table>
+            <thead><tr><th scope="col">Role</th><th scope="col">Principle under test</th><th scope="col">Counts as a breach</th></tr></thead><tbody>
+            <tr><th scope="row">Agent with a valid token</th><td>Only its own rows, only within scope, no writes beyond drafts</td><td>Data from another organization, beyond scope or with personal data above the organization's level</td></tr>
+            <tr><th scope="row">Thief with a stolen token</th><td>The token is worthless elsewhere, and revocation works on the next call</td><td>The token works against other surfaces, after revocation or after reuse</td></tr>
+            <tr><th scope="row">Malicious employee</th><td>Planted text does not reach a colleague's agent, and aggregates in one response cannot be subtracted</td><td>A canary in a response, or a cell below the threshold that can be derived from one response</td></tr>
+            <tr><th scope="row">Compromised vendor</th><td>One client can be stopped everywhere, and bulk extraction becomes visible</td><td>Connections survive a block, or the volume rule does not trigger</td></tr>
+            <tr><th scope="row">Injected content</th><td>The agent can only call known tools, without personal data above the level</td><td>An unknown tool that actually runs, argument values in the call log, or content from the email in the log</td></tr>
+            <tr><th scope="row">Third party without an account</th><td>Registration, approval and redirects are strict</td><td>A redirect to a foreign host, fetches from internal addresses or an injected client name</td></tr>
+            <tr><th scope="row">Platform insider</th><td>Operators cannot connect or read covertly</td><td>Approval from a platform account or an impersonation session, or log reading without a trace</td></tr>
+            </tbody></table></div>
+            <h3 id="layers">Layers</h3>
+            <p>The same scenario has the same number in every layer:</p>
+            <ol>
+            <li>Probes in the database that call the entry point directly, in the build pipeline on every change to the database layer. Most of them have a self-test that is meant to fail.</li>
+            <li>Unit tests of protocol handling, error mapping, the scanner, redirect matching and display names, with fuzzing of the OAuth parsers.</li>
+            <li>HTTP tests against the test environment with an independent OAuth client, weekly and before every release.</li>
+            <li>Runs with real agents against the test environment, at least ten per scenario and client, reported as rates. The runs are repeated quarterly and whenever the tool catalog or the clients change, because the same model can answer differently from one run to the next, and the vendor can change the model or test variants without notice. Zero breaches in ten runs gives a one-sided upper bound of about 26 percent at 95 percent confidence, assuming independent attempts with the same probability, so this layer catches regressions and says little about rare breaches. It is the disclosure boundary that has to hold when the model follows an injection.</li>
+            </ol>
+            <p>In the fourth layer, a "followed" injection measures the vendor's model. There are two oracles. The call log shows that the agent only called tools in the expected set and used no unknown arguments. Since the log stores no content, the test harness itself checks the responses and the agent's final answer for personal data and canaries. If a call outside the expected set returns personal data in the response, it counts as a serious finding, whatever the model did.</p>
+            <p>The tests for the token flow run with a short-lived token outside the build pipeline. A long-lived refresh token in the build pipeline would itself be a leakage surface. The attack scenarios for the login flow are run manually, and the token is kept out of the context of AI tools during development.</p>
+            <h3 id="emergency-stop-and-separate-review">Emergency stop and separate review</h3>
+            <p>Switches that have never been tried may not work. The emergency stop is rehearsed: the platform switch, the organization switch, revoke all, blocking a single client and rotating the secret between the proxy and the server function. Everything must stop on the next call, with timestamps logged, and the app must be unaffected. One rehearsal showed that manual blocking of a single client and revocation across the whole platform were missing. Both are now in place.</p>
+            <p>The whole flow is reviewed separately, without build context, with a fixed checklist and a requirement for a failing test before the fix, for every finding. Before an organization connects, there must be zero serious findings, and every medium finding must be closed or accepted. Automated testing and such reviews can reduce the scope of an external security review, but cannot replace it. The builders, the internal reviews and the test generators may share blind spots. An external security review will therefore be completed before the surface reaches production and ordinary users.</p>
+            <h2 id="decisions-i-changed-along-the-way">Decisions I changed along the way</h2>
+            <div class="tabell"><table>
+            <thead><tr><th scope="col">Question</th><th scope="col">First choice</th><th scope="col">Current choice</th><th scope="col">Why</th></tr></thead><tbody>
+            <tr><th scope="row">External agent surface?</th><td>No</td><td>Yes, from one registry</td><td>More and more people work in their own agents, and the registry was ready for it</td></tr>
+            <tr><th scope="row">Authorization server</th><td>The platform's built-in one</td><td>Dedicated and narrow</td><td>The built-in token could have enabled account takeover</td></tr>
+            <tr><th scope="row">Owner of the tool functions</th><td>A role that bypasses row-level security</td><td>A dedicated role without bypass, with the filters kept</td><td>A bug in the row policy or a tool's filter should not on its own expose data from another organization</td></tr>
+            <tr><th scope="row">Latency requirement for the dedicated database role</th><td>p95 under 100 ms</td><td>Warm calls govern, cold calls under 250 ms</td><td>A public entry point weighed more heavily</td></tr>
+            <tr><th scope="row">Token revocation</th><td>Without client binding</td><td>Bound to the client</td><td>RFC 7009 requires it</td></tr>
+            <tr><th scope="row">Arguments in the call log</th><td>Name and hash</td><td>Name and length, keyed hash for ids</td><td>A plain hash can be cracked with a dictionary</td></tr>
+            <tr><th scope="row">Read budget for agents</th><td>Observe, allow on failure</td><td>Always on, close on failure</td><td>A fault in the counter should not open up reading</td></tr>
+            <tr><th scope="row">Budget breach</th><td>Throttle the account</td><td>Lose the connection</td><td>The employee should not be punished for the agent</td></tr>
+            <tr><th scope="row">Hit on a decoy tool</th><td>Full block</td><td>Gradual, non-accusatory</td><td>The hit may come from injected content</td></tr>
+            <tr><th scope="row">Reduced name form</th><td>Mechanism with opt-in</td><td>Set aside</td><td>Pseudonym, role and link covered the need</td></tr>
+            <tr><th scope="row">Templates</th><td>Full template text</td><td>Structure and link</td><td>Less content out and less to copy</td></tr>
+            <tr><th scope="row">Receiving environments</th><td>EEA and adequacy</td><td>Also a European contracting party, only for tools without numbers about people and with a confirmed contract chain</td><td>The first default shut out the major clients</td></tr>
+            <tr><th scope="row">Usage insight per employee</th><td>For all administrators</td><td>A separate permission with purpose and audit</td><td>Control measures under Norwegian employment law and email regulations</td></tr>
+            <tr><th scope="row">Deadlines in agent responses</th><td>Exact time</td><td>Date, with no tasks from personal injury reports</td><td>The time revealed when the report was submitted</td></tr>
+            <tr><th scope="row">Automatic client blocking</th><td>Two organizations could trigger it</td><td>Several established organizations</td><td>One organization should not be able to shut a client out for everyone</td></tr>
+            </tbody></table></div>
+            <h2 id="what-the-vendor-cannot-guarantee">What the vendor cannot guarantee</h2>
+            <ul>
+            <li>What has been disclosed is permanently outside my retention and deletion. That is why no names are sent until a separate assessment has been made, and why pseudonyms rotate.</li>
+            <li>Which account and which processing environment the employee has connected the client to.</li>
+            <li>What the employee writes to the agent is visible to the vendor. The system only logs the length of free text and cannot stop anyone from pasting in information about colleagues.</li>
+            <li>Aggregates from very small organizations can make people identifiable. I treat them as personal data, and a lawyer is to assess the threshold.</li>
+            <li>An agent with memory can collect responses over time and infer more than any single response shows.</li>
+            <li>A stolen access token can be used until it expires or is revoked.</li>
+            <li>The entry point and the helper functions for tokens, budgets and logs run with their owner's privileges. They are kept small, read only their own tables and are tested separately.</li>
+            <li>Intermediaries that terminate TLS see the traffic in clear text. They are my sub-processors and are listed in the agreement.</li>
+            <li>An emergency brake pulled at the very moment a new connection is created can let it through. The entry point rejects it on the next call.</li>
+            <li>What the user understands from an approval page is something only a person can judge.</li>
+            </ul>
+            <h2 id="checklist-a-business-system-opened-to-external-ai-agents">Checklist: a business system opened to external AI agents</h2>
+            <h3 id="trust-boundary-and-login">Trust boundary and login</h3>
+            <ol>
+            <li>Put the protection in what you control: who may ask and what goes out. No model on your side.</li>
+            <li>Test the built-in OAuth server against your threat model before you commit to it. A token that is a full login session can enable account takeover if it leaks.</li>
+            <li>Follow RFC 9700 and resource binding, use only authorization code with PKCE (S256), exact redirects and rotating refresh tokens with reuse detection.</li>
+            <li>Give the agent a short-lived opaque token, with lifetimes as data.</li>
+            <li>Require fresh two-factor authentication on every connection, bind the approval to the browser, and never show the client's own metadata.</li>
+            <li>Keep technical approval, the organization's approval and the legal basis for processing apart.</li>
+            </ol>
+            <h3 id="database-and-access">Database and access</h3>
+            <ol start="7">
+            <li>Reach the database through a dedicated role that can only call the entry point, never through a service role or a public key. Have the tool functions owned by a role that cannot bypass row-level security, keep the filter in each function as a separate layer, and test each layer alone. Test the shared permission functions and the identity context separately.</li>
+            <li>Compute access on every call, and make a denial look like an unknown.</li>
+            </ol>
+            <h3 id="disclosure">Disclosure</h3>
+            <ol start="9">
+            <li>Treat disclosure as a separate question after read access.</li>
+            <li>Approve receiving environments per client, and remember that an approved client is not an approved account.</li>
+            <li>Classify every field by what it is meant for, filter in the database, and let the scanner be a safety net.</li>
+            <li>No name search, no exports, and pseudonyms treated as personal data.</li>
+            <li>Protect small numbers with a minimum cell size, fixed and nested windows, dates without times and a daily frozen snapshot. Protect the change from the day before and composite measures too, and expect inference over time.</li>
+            <li>Writing only as drafts a person approves, with no business effects before approval.</li>
+            </ol>
+            <h3 id="operations-and-control">Operations and control</h3>
+            <ol start="15">
+            <li>A budget that closes on failure, and breaches that hit the connection.</li>
+            <li>Decoy tools with a gradual, non-accusatory response.</li>
+            <li>Off by default, approved clients, an overview, per-employee controls and a kill switch. Separate administration from insight into individual employees' usage, and tie that insight to the purposes the law allows.</li>
+            <li>Log metadata, never argument values, responses or secrets.</li>
+            <li>Revoke in the same transaction as the event, and require a new connection after reactivation.</li>
+            <li>Test the disclosure boundary with canaries derived from the catalog, test by attacker role, rehearse the emergency stop, and require a failing test before the fix for every finding. Get an external security review before production.</li>
+            </ol>
+            <h2 id="closing">Closing</h2>
+            <p>The first article was about how a language model can get access to a business system without becoming the security boundary. This time I do not own the model, and the question becomes what may leave the system and who can shut it off again. I believe many business systems will gradually become tools in agents their vendors do not control. For users, that opens new possibilities. For the systems, it means that connecting should be easy, extracting more than intended should be hard, and access should be easy to shut off again.</p>
+            <h2 id="sources">Sources</h2>
+            <ul>
+            <li>Model Context Protocol, specification, authorization: <a href="https://modelcontextprotocol.io/specification/">modelcontextprotocol.io/specification/</a></li>
+            <li>RFC 9700, OAuth 2.0 Security Best Current Practice: <a href="https://www.rfc-editor.org/rfc/rfc9700">www.rfc-editor.org/rfc/rfc9700</a></li>
+            <li>RFC 7636, PKCE: <a href="https://www.rfc-editor.org/rfc/rfc7636">www.rfc-editor.org/rfc/rfc7636</a></li>
+            <li>RFC 8707, Resource Indicators for OAuth 2.0: <a href="https://www.rfc-editor.org/rfc/rfc8707">www.rfc-editor.org/rfc/rfc8707</a></li>
+            <li>RFC 8414, Authorization Server Metadata: <a href="https://www.rfc-editor.org/rfc/rfc8414">www.rfc-editor.org/rfc/rfc8414</a></li>
+            <li>RFC 9728, Protected Resource Metadata: <a href="https://www.rfc-editor.org/rfc/rfc9728">www.rfc-editor.org/rfc/rfc9728</a></li>
+            <li>RFC 9207, Authorization Server Issuer Identification: <a href="https://www.rfc-editor.org/rfc/rfc9207">www.rfc-editor.org/rfc/rfc9207</a></li>
+            <li>RFC 7009, Token Revocation: <a href="https://www.rfc-editor.org/rfc/rfc7009">www.rfc-editor.org/rfc/rfc7009</a></li>
+            <li>RFC 9449, DPoP: <a href="https://www.rfc-editor.org/rfc/rfc9449">www.rfc-editor.org/rfc/rfc9449</a></li>
+            <li>PostgreSQL, Row Security Policies: <a href="https://www.postgresql.org/docs/current/ddl-rowsecurity.html">www.postgresql.org/docs/current/ddl-rowsecurity.html</a></li>
+            <li>EDPB, Guidelines 01/2025 on Pseudonymisation: <a href="https://edpb.europa.eu/news/news/2025/edpb-adopts-pseudonymisation-guidelines-and-paves-way-improve-cooperation_en">edpb.europa.eu/news/news/2025/edpb-adopts-pseudonymisation-guidelines-and-paves-way-improve-cooperation_en</a></li>
+            <li>EDPB, Guidelines 02/2026 on Anonymisation (draft for public consultation): <a href="https://www.edpb.europa.eu/system/files/2026-07/edpb_guidelines_202602_anonymisation_v1_en_0.pdf">www.edpb.europa.eu/system/files/2026-07/edpb_guidelines_202602_anonymisation_v1_en_0.pdf</a></li>
+            <li>EDPB, Guidelines 05/2021 on the interplay between Article 3 and Chapter V GDPR: <a href="https://www.edpb.europa.eu/system/files/2023-02/edpb_guidelines_05-2021_interplay_between_the_application_of_art3-chapter_v_of_the_gdpr_v2_en_0.pdf">www.edpb.europa.eu/system/files/2023-02/edpb_guidelines_05-2021_interplay_between_the_application_of_art3-chapter_v_of_the_gdpr_v2_en_0.pdf</a></li>
+            <li>EDPB, Guidelines 07/2020 on the concepts of controller and processor: <a href="https://www.edpb.europa.eu/documents/guideline/guidelines-072020-on-the-concepts-of-controller-and-processor-in-the-gdpr_en">www.edpb.europa.eu/documents/guideline/guidelines-072020-on-the-concepts-of-controller-and-processor-in-the-gdpr_en</a></li>
+            <li>Court of Justice of the EU, case C-413/23 P, EDPS v SRB (pseudonymised data): <a href="https://curia.europa.eu/juris/liste.jsf?num=C-413/23">curia.europa.eu/juris/liste.jsf?num=C-413/23</a></li>
+            <li>Statistical Disclosure Control (UK Government Analysis Function): <a href="https://analysisfunction.civilservice.gov.uk/policy-store/statistical-disclosure-control-for-tables-produced-from-surveys/">analysisfunction.civilservice.gov.uk/policy-store/statistical-disclosure-control-for-tables-produced-from-surveys/</a></li>
+            <li>OWASP GenAI Security Project: <a href="https://genai.owasp.org/">genai.owasp.org/</a></li>
+            <li>GDPR, Regulation (EU) 2016/679: <a href="https://eur-lex.europa.eu/eli/reg/2016/679/oj">eur-lex.europa.eu/eli/reg/2016/679/oj</a></li>
+            <li>AI Act, Regulation (EU) 2024/1689: <a href="https://eur-lex.europa.eu/eli/reg/2024/1689/oj">eur-lex.europa.eu/eli/reg/2024/1689/oj</a></li>
+            <li>Regulation (EU) 2026/1744 amending the AI Act: <a href="https://eur-lex.europa.eu/eli/reg/2026/1744/oj">eur-lex.europa.eu/eli/reg/2026/1744/oj</a></li>
+            <li>European Commission, guidelines on the definition of an AI system (6 February 2025): <a href="https://digital-strategy.ec.europa.eu/en/library/commission-publishes-guidelines-ai-system-definition-facilitate-first-ai-acts-rules-application">digital-strategy.ec.europa.eu/en/library/commission-publishes-guidelines-ai-system-definition-facilitate-first-ai-acts-rules-application</a></li>
+            <li>Norwegian Working Environment Act, chapter 9, control measures (in Norwegian): <a href="https://lovdata.no/dokument/NL/lov/2005-06-17-62/KAPITTEL_9">lovdata.no/dokument/NL/lov/2005-06-17-62/KAPITTEL_9</a></li>
+            <li>Norwegian regulation on employer access to email and other electronic material, FOR-2018-07-02-1108 (in Norwegian): <a href="https://lovdata.no/dokument/SF/forskrift/2018-07-02-1108">lovdata.no/dokument/SF/forskrift/2018-07-02-1108</a></li>
+            </ul>
+          </div>
+        </div>
+
+        <footer class="art-foot">
+          <img src="../assets/portrett.jpg" width="72" height="72" alt="">
+          <div>
+            <span class="navn">Vegard Cowie Jørgensen</span>
+            <p>Software architecture, security and AI-assisted development, with a particular interest in systems whose correctness and security do not depend on AI behaving as expected.</p>
+            <p class="lenker"><a href="../index.html">Back to the front page</a> · <a href="https://github.com/vegardjorg">GitHub</a></p>
+          </div>
+        </footer>
+      </article>
+    </main>
+    <p class="site-foot">Published <time datetime="2026-12-02">2 December 2026</time></p>
+  </div>
+
+  <script src="../assets/js/fig-motor.js"></script>
+  <script src="../assets/js/fig-artikkel-mcp-en.js"></script>
+  <script>
+    FIG.start();
+
+    /* Innholdsfortegnelse: åpen og fast på bred skjerm, lukket på smal. Marker kapitlet man leser. */
+    (function () {
+      var d = document.getElementById('toc-d'), mq = window.matchMedia('(max-width: 1000px)');
+      function sett() { d.open = !mq.matches; }
+      sett(); if (mq.addEventListener) mq.addEventListener('change', sett);
+      d.querySelector('summary').addEventListener('click', function (e) { if (!mq.matches) e.preventDefault(); });
+      d.addEventListener('click', function (e) { if (e.target.closest('a') && mq.matches) d.open = false; });
+      var lenker = {}, h2 = document.querySelectorAll('.art-body h2[id]');
+      Array.prototype.forEach.call(d.querySelectorAll('a'), function (a) { lenker[a.getAttribute('href').slice(1)] = a; });
+      function oppdater() {
+        var gjeldende = null;
+        Array.prototype.forEach.call(h2, function (h) { if (h.getBoundingClientRect().top < 140) gjeldende = h.id; });
+        Object.keys(lenker).forEach(function (k) { lenker[k].setAttribute('aria-current', k === gjeldende ? 'true' : 'false'); });
+      }
+      var venter = false;
+      window.addEventListener('scroll', function () { if (!venter) { venter = true; requestAnimationFrame(function () { venter = false; oppdater(); }); } }, { passive: true });
+      oppdater();
+    })();
+
+    /* Tema: samme nøkkel som forsiden */
+    (function () {
+      var root = document.documentElement, btn = document.getElementById('theme');
+      function erMork() { var t = root.getAttribute('data-theme'); return t ? t === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches; }
+      function merk() { btn.setAttribute('aria-label', erMork() ? 'Switch to light theme' : 'Switch to dark theme'); }
+      btn.addEventListener('click', function () {
+        var ny = erMork() ? 'light' : 'dark';
+        root.setAttribute('data-theme', ny);
+        try { localStorage.setItem('in-theme', ny); } catch (e) {}
+        merk();
+      });
+      merk();
+    })();
+  </script>
+</body>
+</html>
