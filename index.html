@@ -181,17 +181,10 @@
     .feature-alt a span { color: var(--primary); font-weight: 600; }
     .feature-alt a:hover span { text-decoration: underline; }
     @media (max-width: 640px) {
-      .features { gap: 10px; }
-      .feature-fig { padding: 6px; height: 110px; }
-      .feature-fig svg { max-height: 98px; }
-      .feature-fig .fig-celler-grid { gap: 4px; }
-      .feature-txt { padding: 10px 10px 12px; }
-      .feature .mono-tag { font-size: 9px; letter-spacing: .04em; line-height: 1.3; margin-bottom: 4px; }
-      .feature h3 { font-size: 15px; line-height: 1.25; hyphens: auto; overflow-wrap: anywhere; }
-      .feature .dek { font-size: 12.5px; line-height: 1.4; margin-top: 6px; }
-      .feature-meta { font-size: 11px; padding-top: 8px; }
+      .features { grid-template-columns: 1fr; gap: 24px; }
+      .feature-fig { padding: 10px 8px 8px; }
+      .feature-txt { padding: 14px 14px 16px; }
       .feature-meta .go { margin-left: 0; flex-basis: 100%; }
-      .feature-alt { font-size: 11.5px; margin: 6px 2px 0; }
     }
 
     /* Interesser */
