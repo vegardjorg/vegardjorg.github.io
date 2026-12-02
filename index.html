@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Vegard Cowie Jørgensen</title>
-  <meta name="description" content="Vegard Cowie Jørgensen: datasikkerhet, agentisk koding, artikler om sikkerhetsarkitektur og KI, og Ravenseat.">
+  <meta name="description" content="Vegard Cowie Jørgensen: programvarearkitektur, sikkerhet og KI-assistert utvikling. Artikler om sikkerhetsarkitektur for KI i fagsystemer, og Ravenseat.">
   <link rel="stylesheet" href="assets/css/figurer.css">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%232f5d8a'/%3E%3Ctext x='16' y='22' font-family='Segoe UI,Arial,sans-serif' font-size='15' font-weight='700' text-anchor='middle' fill='%23fff'%3EVCJ%3C/text%3E%3C/svg%3E">
   <!-- Samme temanøkkel som guidene (samme origin), så valget følger med. -->
@@ -204,6 +204,9 @@
     .interest .mini { margin: 0; padding: 0; list-style: none; font-size: 15px; color: var(--on-surface-variant); }
     .interest .mini li + li { margin-top: 4px; }
     .interest .mini b { color: var(--on-surface); font-weight: 600; }
+    .interest { display: flex; flex-direction: column; }
+    .interest .more { margin-top: auto; padding-top: 10px; font-size: 14px; font-weight: 600; color: var(--primary); text-decoration: none; }
+    .interest .more:hover { text-decoration: underline; }
 
     .go { font-size: 14px; font-weight: 600; color: var(--primary); }
 
@@ -351,6 +354,30 @@
         </button>
       </header>
 
+      <section aria-labelledby="int-h">
+        <div class="sechead"><h2 id="int-h">Fagområder</h2></div>
+        <div class="interests">
+          <div class="interest sec">
+            <h3>Sikkerhetsarkitektur for KI i fagsystemer</h3>
+            <ul class="mini">
+              <li><b>Tilgang:</b> KI-en får bare brukerens tilganger, håndhevet i databasen og ikke i prompten.</li>
+              <li><b>Angrep:</b> Prompt injection og red teaming mot egne KI-funksjoner.</li>
+              <li><b>Eksterne agenter:</b> MCP og OAuth, med kontrollert utlevering og vern av små tall.</li>
+            </ul>
+            <a class="more" href="#artikler">Les artiklene ↓</a>
+          </div>
+          <div class="interest">
+            <h3>Sikker og effektiv utvikling med kodeagenter</h3>
+            <ul class="mini">
+              <li><b>Kontroller:</b> Ingenting merges før kontrollene er grønne på samme commit. Agenten styrer ikke kontrollene selv.</li>
+              <li><b>Review:</b> Agenten godkjenner aldri eget arbeid.</li>
+              <li><b>Kostnad:</b> Tokenbruk og kontekst måles per oppgave.</li>
+            </ul>
+            <a class="more" href="#ravenseat">Se Ravenseat ↓</a>
+          </div>
+        </div>
+      </section>
+
       <section id="artikler" aria-labelledby="art-h">
         <div class="sechead"><h2 id="art-h">Artikler</h2><p>Erfaringer fra eget arbeid</p></div>
         <div class="features">
@@ -390,24 +417,6 @@
         </a>
         <p class="feature-alt"><a href="artikler/ai-assistant-with-user-permissions.html" hreflang="en" lang="en">Also in English: <span>When the AI may only do what the user may do</span> →</a></p>
         </div>
-        </div>
-      </section>
-
-      <section aria-labelledby="int-h">
-        <div class="sechead"><h2 id="int-h">Interesser</h2></div>
-        <div class="interests">
-          <div class="interest sec">
-            <h3>Datasikkerhet</h3>
-            <p>Tilgangskontroll, angrep, krypto og risiko. Også sikkerheten rundt KI-agenter.</p>
-          </div>
-          <div class="interest">
-            <h3>Harness og engineering rundt agenter</h3>
-            <ul class="mini">
-              <li><b>Harness:</b> Egen worktree per oppgave. Kontroller agenten ikke styrer selv.</li>
-              <li><b>Sporbarhet og logging:</b> Hver leveranse spores til en commit og en kontrollkjøring.</li>
-              <li><b>Tokenoptimalisering:</b> Mindre kontekst per tur. Kostnad målt per oppgave.</li>
-            </ul>
-          </div>
         </div>
       </section>
 
